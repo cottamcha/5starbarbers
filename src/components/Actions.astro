@@ -1,0 +1,15 @@
+---
+import { directions, call } from '../data/shop';
+import Icon from './Icon.astro';
+---
+
+<div class="actions">
+  <a href={directions} class="btn red">
+    <Icon name="pin" />
+    Get directions
+  </a>
+  <a href={call} class="btn outline">
+    <Icon name="phone" size={18} />
+    Call shop
+  </a>
+</div>

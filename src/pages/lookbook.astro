@@ -1,0 +1,57 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Gallery from '../components/Gallery.astro';
+import FinderCTA from '../components/FinderCTA.astro';
+import Closing from '../components/Closing.astro';
+import { shop } from '../data/shop';
+import { demonstration } from '../data/photos';
+---
+
+<Layout
+  title={'The Lookbook | Haircut & Beard Styles | ' + shop.short}
+  description="Explore low, mid, high and taper fades, textured crops, classic haircuts and beard styles. Find a reference to show your Preston barber."
+>
+  <section class="pad block">
+    <div class="heading">
+      <h1>
+        The lookbook<em>.</em>
+      </h1>
+      <div>
+        <p class="lead">Find a style to show your barber.</p>
+        {demonstration && (
+          <p class="note">
+            AI-generated references for inspiration. These images do not show cuts by our barbers.
+          </p>
+        )}
+      </div>
+    </div>
+    <Gallery />
+  </section>
+  <FinderCTA />
+  <Closing />
+</Layout>
+<style>
+  .heading {
+    display: flex;
+    align-items: end;
+    gap: 2rem;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin-bottom: 2.75rem;
+  }
+  .heading div {
+    max-width: 22rem;
+  }
+  .heading p + p {
+    margin-top: 0.5rem;
+  }
+  @media (--mobile) {
+    h1 {
+      font-size: 13vw;
+    }
+    .heading {
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+  }
+</style>

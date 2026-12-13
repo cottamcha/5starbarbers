@@ -1,0 +1,45 @@
+---
+import { shop } from '../data/shop';
+import { demonstration } from '../data/photos';
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site);
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'HairSalon',
+  name: shop.name,
+  url: Astro.site,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: shop.street + ', ' + shop.district,
+    addressLocality: shop.city,
+    addressRegion: shop.county,
+    postalCode: shop.postcode,
+    addressCountry: 'GB',
+  },
+};
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={url} />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="en_GB" />
+<meta property="og:site_name" content={shop.name} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={url} />
+<meta property="og:image" content={new URL('/photos/hero.webp', Astro.site)} />
+<meta
+  property="og:image:alt"
+  content={(demonstration ? 'Illustrative image. ' : '') + 'Barber blending a fade with clippers'}
+/>
+<script
+  type="application/ld+json"
+  is:inline
+  set:html={JSON.stringify(schema).replace(/</g, '\\u003c')}
+/>

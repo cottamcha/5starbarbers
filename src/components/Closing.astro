@@ -1,0 +1,23 @@
+---
+import Actions from './Actions.astro';
+import { address } from '../data/shop';
+---
+
+<section class="pad block sage split">
+  <h2>
+    Walk right in<em>.</em>
+  </h2>
+  <div>
+    <p class="lead">{address}</p>
+    <Actions />
+  </div>
+</section>
+<style>
+  section {
+    align-items: center;
+    gap: 2rem;
+  }
+  p {
+    margin-bottom: 1.3rem;
+  }
+</style>

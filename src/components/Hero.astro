@@ -1,0 +1,348 @@
+---
+import { shop, directions, weekly } from '../data/shop';
+import { demonstration, slides, imagePath } from '../data/photos';
+import Actions from './Actions.astro';
+import Seal from './Seal.astro';
+import Icon from './Icon.astro';
+import Status from './Status.astro';
+---
+
+<section class="hero">
+  <div class="intro">
+    <Status />
+    <h1>
+      <span>
+        Good hair<em>.</em>
+      </span>{' '}
+      <span>
+        No shortcuts<em>.</em>
+      </span>
+    </h1>
+    <p class="lead">
+      Independent Kurdish barbers in {shop.city}.<br />
+      Walk in, take a seat. No booking needed.
+    </p>
+    <Actions />
+    <a class="address" href={directions}>
+      <Icon name="pin" size={18} />
+      {shop.street}, {shop.city}, {shop.postcode}
+    </a>
+  </div>
+  <div
+    class="campaign"
+    role="region"
+    aria-label="Barbering photographs"
+    aria-roledescription="carousel"
+  >
+    {slides.map(({ id, alt }, i) => (
+      <img
+        hidden={i !== 0}
+        alt={alt}
+        width="1200"
+        height="1200"
+        src={imagePath(id)}
+        srcset={i < 2 ? imagePath(id + '-sm') + ' 640w, ' + imagePath(id) + ' 1200w' : undefined}
+        sizes="(max-width: 800px) 100vw, 49vw"
+        loading={i ? 'lazy' : 'eager'}
+        fetchpriority={i ? 'low' : 'high'}
+      />
+    ))}
+    <div class="stamp">
+      <Seal />
+    </div>
+    <div class="controls">
+      <div class="counter" aria-live="polite">
+        <span>01</span>
+        <i></i>0{slides.length}
+      </div>
+      {demonstration && <small>Demo imagery</small>}
+      <button aria-label="Previous photograph">
+        <Icon name="previous" />
+      </button>
+      <button aria-label="Next photograph">
+        <Icon name="next" />
+      </button>
+    </div>
+  </div>
+</section>
+<div class="band sage">
+  {[
+    'Walk-ins welcome',
+    'Kurdish owned',
+    'Preston based',
+    'Open ' + weekly.filter(Boolean).length + ' days',
+  ].map((word) => (
+    <span>{word}</span>
+  ))}
+</div>
+<script>
+  const images = document.querySelectorAll<HTMLImageElement>('.campaign img');
+  let current = 0;
+  document.querySelectorAll<HTMLButtonElement>('.controls button').forEach(
+    (btn, i) =>
+      (btn.onclick = () => {
+        images[current].hidden = true;
+        current = (current + (i ? 1 : -1) + images.length) % images.length;
+        images[current].hidden = false;
+        document.querySelector('.counter span')!.textContent = String(current + 1).padStart(2, '0');
+        document
+          .querySelector<HTMLElement>('.counter i')!
+          .style.setProperty('--part', ((current + 1) / images.length) * 100 + '%');
+      }),
+  );
+</script>
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: 51% 49%;
+    border-bottom: var(--rule);
+  }
+  .intro {
+    padding: 5.15vw 0 4.3vw var(--gutter);
+    display: flex;
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: center;
+  }
+  h1 {
+    max-width: 100%;
+    font-size: 9.12vw;
+    line-height: 1.035;
+    margin: 2.15vw 0 1.95vw;
+    letter-spacing: -0.011em;
+    word-spacing: 0.018em;
+  }
+  h1 span {
+    display: block;
+    width: max-content;
+    white-space: nowrap;
+    transform-origin: left;
+    transform: scaleX(0.835);
+  }
+  .lead {
+    margin: 0 0 2.2vw;
+    font-size: clamp(1rem, 1.44vw, 2rem);
+    line-height: 1.48;
+  }
+  .address {
+    display: flex;
+    gap: 0.45rem;
+    align-items: center;
+    font-size: clamp(0.875rem, 1.08vw, 1.25rem);
+    font-weight: 550;
+    margin-top: 1.65vw;
+  }
+  .address:hover {
+    text-decoration: underline;
+  }
+  .campaign {
+    position: relative;
+    background: var(--ink);
+    min-height: 46vw;
+    color: white;
+  }
+  .campaign img {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    object-position: 50% 40%;
+  }
+  .campaign [hidden] {
+    display: none;
+  }
+  .stamp {
+    position: absolute;
+    top: 5%;
+    right: 5%;
+    width: 21.5%;
+  }
+  .controls {
+    position: absolute;
+    bottom: 4.4%;
+    left: 5%;
+    right: 5%;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .counter {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 0.04em;
+    text-shadow: 0 1px 4px black;
+  }
+  .counter i {
+    width: 6vw;
+    height: 2px;
+    background: #ffffff66;
+  }
+  .counter i:before {
+    content: '';
+    display: block;
+    background: white;
+    height: 100%;
+    width: var(--part, 33.33%);
+  }
+  small {
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    background: #151613bf;
+    padding: 0.3rem 0.4rem;
+    margin-left: 0.35rem;
+  }
+  .controls button {
+    border: 1px solid #ffffffb0;
+    background: #15161370;
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+  }
+  .controls button:first-of-type {
+    margin-left: auto;
+  }
+  .controls button:hover {
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .band {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding-block: 1.5vw;
+    border-bottom: var(--rule);
+  }
+  .band span {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    flex: 1 auto;
+    text-transform: uppercase;
+    font: 400 2vw/1.1 var(--display);
+    letter-spacing: 0.015em;
+  }
+  .band span:before,
+  .band:after {
+    content: '';
+    background: var(--ink);
+    mask: url(/weave.svg) center/contain no-repeat;
+    width: 2vw;
+    height: 2vw;
+  }
+  .band:after {
+    margin-right: 3vw;
+  }
+  @media (min-width: 110rem) {
+    .campaign {
+      min-height: 49vw;
+    }
+  }
+  @media (--tablet) {
+    .intro {
+      padding-block: 4.5vw;
+    }
+    .intro :global(.btn) {
+      padding-inline: 0.9rem;
+    }
+    .intro :global(.actions) {
+      gap: 0.5rem;
+    }
+    .lead {
+      font-size: 1rem;
+    }
+    small {
+      margin-left: 0;
+    }
+    .stamp {
+      width: 25%;
+    }
+  }
+  @media (--mobile) {
+    .hero {
+      grid-template-columns: 100%;
+    }
+    .intro {
+      overflow: clip;
+      padding: 2.2rem var(--gutter) 1.8rem;
+    }
+    h1 {
+      font-size: 18.75vw;
+      margin: 1.3rem 0 1rem;
+    }
+    .intro :global(.actions) {
+      display: none;
+    }
+    .lead {
+      font-size: clamp(1rem, 3.6vw, 1.35rem);
+      margin-bottom: 1.2rem;
+    }
+    .address {
+      margin: 0;
+      font-size: 0.9rem;
+    }
+    .campaign {
+      min-height: 97vw;
+      max-height: none;
+    }
+    .stamp {
+      width: 23%;
+      top: 4%;
+      right: 4%;
+    }
+    .controls {
+      gap: 0.4rem;
+    }
+    .counter {
+      gap: 0.5rem;
+      font-size: 0.8rem;
+    }
+    .counter i {
+      width: 10vw;
+    }
+    small {
+      font-size: 0.75rem;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    .band {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      row-gap: 1rem;
+      padding: 1.35rem var(--gutter);
+    }
+    .band span {
+      justify-content: flex-start;
+      gap: 0.6rem;
+      font-size: clamp(0.95rem, 4.2vw, 1.5rem);
+    }
+    .band span:before {
+      width: 1em;
+      height: 1em;
+    }
+    .band:after {
+      display: none;
+    }
+    .band span:nth-child(even) {
+      padding-left: 2vw;
+    }
+  }
+  @media (--compact) {
+    .intro {
+      padding-block: 1.6rem;
+    }
+    .address {
+      font-size: 0.8rem;
+    }
+    .lead {
+      font-size: 1rem;
+    }
+    .controls {
+      left: 3%;
+      right: 3%;
+    }
+  }
+</style>

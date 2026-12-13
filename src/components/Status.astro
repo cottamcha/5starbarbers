@@ -1,0 +1,137 @@
+---
+interface Props {
+  table?: boolean;
+}
+import { weekly, weekdays } from '../data/shop';
+const { table } = Astro.props;
+---
+
+<div class="status label" data-status>
+  <a href="/visit-us/#hours">Opening hours</a>
+</div>
+{table && (
+  <table id="hours">
+    <caption class="sr">Shop opening hours</caption>
+    <tbody>
+      {weekly.map((hours, i) => (
+        <tr>
+          <th scope="row">{weekdays[i]}</th>
+          <td>{hours?.join(' – ') ?? 'Closed'}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+)}
+<script>
+  import { schedule } from '../lib/hours';
+  let previous = '';
+  function refresh() {
+    const { open, note, week } = schedule();
+    if (previous === note + week[0].key) return;
+    previous = note + week[0].key;
+    document.querySelectorAll<HTMLElement>('[data-status]').forEach((el) => {
+      el.dataset.open = String(open);
+      const strong = document.createElement('strong');
+      strong.textContent = open ? 'Open now' : 'Closed';
+      const link = el.querySelector('a')!;
+      link.replaceChildren(strong, document.createTextNode(note));
+    });
+    document.querySelectorAll<HTMLTableRowElement>('#hours tr').forEach((row, i) => {
+      const d = week[i];
+      row.cells[0].textContent =
+        (i ? d.name : 'Today') + ' · ' + d.label + (d.special ? ' (special hours)' : '');
+      row.cells[1].textContent = d.hours?.join(' – ') ?? 'Closed';
+    });
+  }
+  refresh();
+  let lastMinute = Math.floor(Date.now() / 60000);
+  setInterval(() => {
+    const minute = Math.floor(Date.now() / 60000);
+    if (minute !== lastMinute) {
+      refresh();
+      lastMinute = minute;
+    }
+  }, 1000);
+  document.addEventListener('visibilitychange', refresh);
+</script>
+<style>
+  .status a {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+    letter-spacing: 0.04em;
+  }
+  .status a:hover {
+    text-decoration: underline;
+  }
+  .status :global(strong) {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-weight: 850;
+  }
+  .status :global(strong):before {
+    content: '';
+    width: 0.67em;
+    height: 0.67em;
+    border-radius: 50%;
+    background: var(--red);
+  }
+  .status :global(strong):after {
+    content: '';
+    width: 1px;
+    height: 0.85em;
+    background: currentColor;
+    opacity: 0.55;
+    margin-left: 0.15rem;
+  }
+  .status[data-open='true'] :global(strong):before {
+    background: #357338;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+  tr {
+    border-top: var(--rule);
+  }
+  tr:last-child {
+    border-bottom: var(--rule);
+  }
+  th,
+  td {
+    padding: 1rem 0.2rem;
+    text-align: left;
+  }
+  td {
+    text-align: right;
+    white-space: nowrap;
+  }
+  th {
+    font-weight: 550;
+  }
+  tr:first-child {
+    background: var(--sage);
+  }
+  tr:first-child > * {
+    font-weight: 800;
+  }
+  @media (--compact) {
+    .status.label {
+      font-size: 0.75rem;
+    }
+    .status a,
+    .status :global(strong) {
+      gap: 0.4rem;
+      letter-spacing: 0.02em;
+    }
+  }
+  @media (max-width: 28rem) {
+    table {
+      font-size: 0.9rem;
+    }
+  }
+</style>

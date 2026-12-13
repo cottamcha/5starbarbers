@@ -1,0 +1,36 @@
+---
+import { directions, call } from '../data/shop';
+import Icon from './Icon.astro';
+---
+
+<nav class="bar" aria-label="Contact and directions">
+  <a class="btn" href={call}>
+    <Icon name="phone" size={18} /> Call
+  </a>
+  <a class="btn red" href={directions}>
+    <Icon name="pin" /> Directions
+  </a>
+</nav>
+<style>
+  .bar {
+    display: none;
+  }
+  @media (--mobile) {
+    .bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 7;
+      background: var(--ink);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .bar .btn {
+      width: 100%;
+      padding: 0;
+      min-height: 56px;
+    }
+  }
+</style>

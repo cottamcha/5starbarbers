@@ -1,0 +1,96 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { shop, address, faqs, call } from '../data/shop';
+import Status from '../components/Status.astro';
+import Actions from '../components/Actions.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<Layout
+  title={'Visit Us | Lane Ends Barbers, Preston | ' + shop.short}
+  description={'Find ' + shop.name + ' at ' + address + '. Check opening times, call the shop and get directions for a walk-in cut.'}
+>
+  <section class="pad block split">
+    <div>
+      <div class="label kicker">{shop.district}</div>
+      <h1>
+        Visit us<em>.</em>
+      </h1>
+      <p class="lead">
+        {shop.street}
+        <br />
+        {shop.district}
+        <br />
+        {shop.city}, {shop.postcode}
+      </p>
+      <a href={call} class="textlink">
+        {shop.phone}
+      </a>
+      <p>Walk-ins welcome. No booking needed.</p>
+      <Actions />
+    </div>
+    <div>
+      <h2>Opening hours</h2>
+      <Status table />
+      <p class="note">All times are local to Preston. Call ahead for bank holiday hours.</p>
+    </div>
+  </section>
+  <section class="pad block split sage">
+    <h2>
+      Before you visit<em>.</em>
+    </h2>
+    <div>
+      {faqs.map(([q, a]) => (
+        <details>
+          <summary>
+            {q}
+            <Icon name="plus" />
+          </summary>
+          <p>{a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+</Layout>
+<style>
+  h2 {
+    font-size: clamp(2.6rem, 4.5vw, 6rem);
+    margin-bottom: 1.6rem;
+  }
+  p {
+    margin-block: 1.5rem;
+  }
+  .lead {
+    margin-bottom: 0.3rem;
+    font-weight: 650;
+  }
+  .textlink {
+    font-size: 1.15rem;
+    margin: 0;
+  }
+  details {
+    border-top: var(--rule);
+  }
+  details:last-child {
+    border-bottom: var(--rule);
+  }
+  summary {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.5rem;
+    font-size: 1.18rem;
+    font-weight: 750;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  details[open] :global(svg) {
+    transform: rotate(45deg);
+  }
+  details p {
+    margin-top: 0;
+  }
+</style>

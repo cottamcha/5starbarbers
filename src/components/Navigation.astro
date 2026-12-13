@@ -1,0 +1,177 @@
+---
+import Brand from './Brand.astro';
+import Icon from './Icon.astro';
+import { pages } from '../data/shop';
+const current = (path: string) => (Astro.url.pathname === path ? 'page' : undefined);
+---
+
+<header class="pad">
+  <Brand />
+  <nav id="navigation" aria-label="Main">
+    {pages.slice(0, 5).map(([label, path]) => (
+      <a href={path} aria-current={current(path)}>
+        {label}
+      </a>
+    ))}
+  </nav>
+  <a class="btn finder" href="/cut-finder/" aria-current={current('/cut-finder/')}>
+    <Icon name="scissors" />
+    Cut Finder
+  </a>
+  <button class="toggle" aria-label="Menu" aria-controls="navigation" aria-expanded="false">
+    <Icon name="menu" size={26} />
+    <Icon name="close" size={26} />
+  </button>
+</header>
+<script>
+  const button = document.querySelector<HTMLButtonElement>('.toggle')!;
+  const nav = document.querySelector('header nav')!;
+  function toggle(show: boolean) {
+    button.setAttribute('aria-expanded', String(show));
+    nav.classList.toggle('visible', show);
+  }
+  button.onclick = () => {
+    toggle(!nav.classList.contains('visible'));
+    if (nav.classList.contains('visible')) nav.querySelector('a')?.focus();
+  };
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && nav.classList.contains('visible')) {
+      toggle(false);
+      button.focus();
+    }
+  });
+  for (const type of ['click', 'focusin'])
+    document.addEventListener(type, (e) => {
+      if (!(e.target as Element).closest('header')) toggle(false);
+    });
+  matchMedia('(max-width: 50rem)').addEventListener('change', () => toggle(false));
+</script>
+<noscript>
+  <style is:global>
+    @media (max-width: 50rem) {
+      header #navigation {
+        display: flex;
+        flex-wrap: wrap;
+        position: static;
+        width: 100%;
+        order: 4;
+        gap: 0.4rem 1rem;
+      }
+      header #navigation a {
+        font: 700 0.9rem var(--body);
+      }
+      header .toggle {
+        display: none;
+      }
+      body header {
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+</noscript>
+<style>
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    position: relative;
+    z-index: 5;
+    background: var(--paper);
+    padding-block: 1.1rem;
+    border-bottom: var(--rule);
+  }
+  nav {
+    display: flex;
+    gap: clamp(1.2rem, 3vw, 4rem);
+  }
+  nav a {
+    font-size: 0.9rem;
+    font-weight: 750;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+    padding-block: 0.8em;
+    position: relative;
+  }
+  nav a:hover:after,
+  nav a[aria-current]:after {
+    content: '';
+    position: absolute;
+    inset: auto 0 3px;
+    height: 3px;
+    background: var(--red);
+  }
+  .toggle {
+    display: none;
+  }
+  .finder {
+    min-height: 48px;
+    padding-inline: 1.45rem;
+  }
+  @media (--tablet) {
+    nav a {
+      font-size: 0.8rem;
+    }
+    .finder {
+      padding-inline: 1rem;
+    }
+    header {
+      --brand-size: 1.5rem;
+    }
+  }
+  @media (--mobile) {
+    header {
+      padding-block: 0.85rem;
+      gap: 0.7rem;
+      --brand-size: clamp(1.25rem, 5.7vw, 1.55rem);
+    }
+    nav {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: var(--paper);
+      padding: 0 var(--gutter) 1rem;
+      border-block: var(--rule);
+      max-height: 68dvh;
+      overflow: auto;
+    }
+    nav.visible {
+      display: grid;
+      gap: 0;
+    }
+    nav a {
+      font: 1.8rem/1 var(--display);
+      padding-block: 0.48em;
+      border-bottom: 1px solid #15161344;
+    }
+    nav a[aria-current] {
+      color: var(--red);
+    }
+    nav a:after {
+      display: none;
+    }
+    header .finder {
+      margin-left: auto;
+      padding-block: 0.5rem;
+      font-size: 0.795rem;
+      padding-inline: 0.65rem;
+      min-height: 44px;
+      gap: 0.45rem;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+    }
+    .toggle {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      margin-right: -8px;
+    }
+    .toggle[aria-expanded='false'] :global(svg:last-child),
+    .toggle[aria-expanded='true'] :global(svg:first-child) {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,404 @@
+---
+import { steps } from '../data/finder';
+import { demonstration, imagePath, photos } from '../data/photos';
+import { disclaimer } from '../lib/card';
+import Icon from './Icon.astro';
+---
+
+<section class="finder pad" aria-labelledby="finder-heading">
+  <div class="topline">
+    <h1 id="finder-heading" tabindex="-1">
+      Cut Finder<em>.</em>
+    </h1>
+    <p>Five choices. A personal Cut Card to save and show your barber.</p>
+  </div>
+  <noscript>
+    Switch on JavaScript for Cut Finder or{' '}
+    <a class="textlink" href="/lookbook/">
+      browse the lookbook
+    </a>
+    .
+  </noscript>
+  <form>
+    <figure class="photo">
+      <img src={imagePath(steps[0].image)} alt={photos.find((p) => p.id === steps[0].image)?.alt} />
+      {demonstration && <figcaption class="demo">Demo reference</figcaption>}
+    </figure>
+    <div class="panel">
+      <div class="progress" aria-hidden="true">
+        {steps.map((_, i) => (
+          <span class:list={{ done: i === 0 }}></span>
+        ))}
+      </div>
+      {steps.map((s, i) => (
+        <fieldset hidden={i !== 0}>
+          <legend tabindex="-1">
+            <span class="label">
+              Step {i + 1} of {steps.length}
+            </span>
+            <span class="display">{s.title}</span>
+          </legend>
+          {s.choices.map(([label, hint], j) => (
+            <label>
+              <input type="radio" name={s.label} value={j} />
+              <span>
+                <b>{label}</b>
+                <small>{hint}</small>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+      ))}
+      <div class="bottom">
+        <button class="btn outline" id="back" type="button" hidden>
+          Back
+        </button>
+        <button class="btn" id="next" type="submit" disabled>
+          Next
+        </button>
+      </div>
+    </div>
+  </form>
+  <div class="result" hidden>
+    <div>
+      <div id="refs"></div>
+      <p class="note" id="ref-caption"></p>
+    </div>
+    <div class="details">
+      <div class="label kicker">Your Cut Card</div>
+      <h2 tabindex="-1"></h2>
+      <dl></dl>
+      <p id="notes"></p>
+      <p class="note">{disclaimer}</p>
+      <div class="actions">
+        <button class="btn red" id="save">
+          <Icon name="save" />
+          Save image
+        </button>
+        <button class="btn outline" id="copy">
+          <Icon name="copy" />
+          Copy details
+        </button>
+      </div>
+      <p role="status" class="note" id="feedback"></p>
+      <textarea hidden readonly aria-label="Cut Card details"></textarea>
+      <button class="textlink" id="edit">
+        Edit choices
+      </button>
+      <button class="textlink" id="reset">
+        Start again
+      </button>
+    </div>
+  </div>
+</section>
+<script>
+  import { steps } from '../data/finder';
+  import { imagePath, photos, demonstration } from '../data/photos';
+  import { recommend, type Card } from '../lib/recommend';
+  import { drawCard, cardText } from '../lib/card';
+  const root = document.querySelector<HTMLElement>('.finder.pad')!;
+  const get = (selector: string) => root.querySelector<HTMLElement>(selector)!;
+  const form = root.querySelector('form')!;
+  const result = get('.result');
+  const fields = Array.from(root.querySelectorAll('fieldset'));
+  const button = root.querySelector<HTMLButtonElement>('#next')!;
+  const feedback = get('#feedback');
+  const manual = root.querySelector('textarea')!;
+  const answers: number[] = [];
+  let current = 0,
+    card: Card;
+  function focusStep(target: HTMLElement) {
+    target.focus({ preventScroll: true });
+    if (root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: 'start' });
+  }
+  function go(index: number) {
+    result.hidden = true;
+    form.hidden = false;
+    current = index;
+    fields.forEach((f, i) => (f.hidden = i !== index));
+    root
+      .querySelectorAll('.progress span')
+      .forEach((el, i) => el.classList.toggle('done', i <= index));
+    get('#back').hidden = !index;
+    button.disabled = answers[index] === undefined;
+    button.textContent = index === steps.length - 1 ? 'Get Cut Card' : 'Next';
+    const image = form.querySelector('img')!;
+    image.src = imagePath(steps[index].image);
+    image.alt = photos.find((p) => p.id === steps[index].image)!.alt;
+    focusStep(fields[index].querySelector('legend')!);
+  }
+  form.onchange = (e) => {
+    answers[current] = Number((e.target as HTMLInputElement).value);
+    button.disabled = false;
+  };
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    if (answers[current] === undefined) return;
+    if (current < steps.length - 1) {
+      go(current + 1);
+      return;
+    }
+    card = recommend(answers);
+    form.hidden = true;
+    result.hidden = false;
+    get('h2').textContent = card.title;
+    get('dl').replaceChildren(
+      ...card.choices.flatMap(([key, val]) => {
+        const dt = document.createElement('dt'),
+          dd = document.createElement('dd');
+        dt.textContent = key;
+        dd.textContent = val;
+        return [dt, dd];
+      }),
+    );
+    get('#notes').textContent = card.notes;
+    get('#refs').replaceChildren(
+      ...card.refs.map((p) => {
+        const img = new Image();
+        img.alt = p.alt;
+        img.src = imagePath(p.id);
+        return img;
+      }),
+    );
+    get('#ref-caption').textContent = card.caption + (demonstration ? ' / AI demo imagery' : '');
+    feedback.textContent = '';
+    manual.hidden = true;
+    focusStep(get('h2'));
+  };
+  get('#back').onclick = () => go(current - 1);
+  get('#edit').onclick = () => go(0);
+  get('#reset').onclick = () => {
+    form.reset();
+    answers.length = 0;
+    go(0);
+  };
+  get('#copy').onclick = async () => {
+    const text = cardText(card);
+    try {
+      await navigator.clipboard.writeText(text);
+      feedback.textContent = 'Cut Card copied.';
+    } catch {
+      feedback.textContent = 'Select and copy your details below.';
+      manual.hidden = false;
+      manual.value = text;
+      manual.focus();
+      manual.select();
+    }
+  };
+  get('#save').onclick = async () => {
+    try {
+      const link = document.createElement('a');
+      link.download = 'Five-Stars-Cut-Card.png';
+      link.href = await drawCard(card);
+      document.body.append(link);
+      link.click();
+      link.remove();
+      feedback.textContent = 'Your Cut Card is ready. Check your downloads.';
+    } catch {
+      feedback.textContent = 'Image unavailable. Copy the details or take a screenshot instead.';
+    }
+  };
+</script>
+<style>
+  .finder.pad {
+    padding-block: clamp(2rem, 4vw, 5rem) var(--space);
+  }
+  .finder [hidden] {
+    display: none;
+  }
+  .topline {
+    display: flex;
+    align-items: end;
+    gap: 2.5rem;
+    margin-bottom: 2.25rem;
+  }
+  .topline p {
+    max-width: 31ch;
+    margin: 0;
+  }
+  h1 {
+    font-size: clamp(4rem, 7vw, 10rem);
+  }
+  form,
+  .result {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    border: var(--rule);
+  }
+  .photo img {
+    position: absolute;
+    inset: 0;
+  }
+  .panel,
+  .details {
+    padding: clamp(1.5rem, 3vw, 4rem);
+    min-width: 0;
+  }
+  .progress {
+    display: flex;
+    gap: 0.4rem;
+    margin-bottom: 1.65rem;
+  }
+  .progress span {
+    width: 20%;
+    height: 5px;
+    background: #15161328;
+  }
+  .progress .done {
+    background: var(--red);
+  }
+  fieldset,
+  legend {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+    width: 100%;
+  }
+  legend .display,
+  h2 {
+    font-size: clamp(2.25rem, 3.6vw, 5.5rem);
+    display: block;
+    margin: 0.45rem 0 1.5rem;
+  }
+  label {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    padding: 1rem 0.8rem;
+    border-top: var(--rule);
+  }
+  label:last-child {
+    border-bottom: var(--rule);
+  }
+  label:hover {
+    background: #1516130a;
+  }
+  label:has(:checked) {
+    background: var(--sage);
+  }
+  input {
+    appearance: none;
+    width: 21px;
+    height: 21px;
+    border: 1.5px solid var(--ink);
+    flex-shrink: 0;
+    margin: 0;
+    border-radius: 50%;
+  }
+  input:checked {
+    background: var(--ink);
+    box-shadow: inset 0 0 0 4px var(--sage);
+  }
+  b {
+    font-size: 1.15rem;
+  }
+  small {
+    display: block;
+    font-size: 0.95rem;
+    margin-top: 0.22rem;
+  }
+  .bottom {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1.6rem;
+  }
+  #next {
+    margin-left: auto;
+    min-width: 30%;
+  }
+  #refs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  #refs :global(img) {
+    aspect-ratio: 1;
+    object-position: center 23%;
+  }
+  #refs :global(img:first-child) {
+    grid-column: 1/-1;
+  }
+  #refs :global(img:nth-child(2):last-child) {
+    grid-column: 1/-1;
+    aspect-ratio: 1.6;
+  }
+  #refs:has(:nth-child(3)) :global(img:first-child) {
+    aspect-ratio: 1.24;
+  }
+  #ref-caption {
+    padding: 0.6rem 1rem;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    border-bottom: var(--rule);
+    margin: 1.5rem 0;
+  }
+  dl :global(*) {
+    border-top: var(--rule);
+    padding: 0.6rem 0;
+  }
+  dl :global(dd) {
+    text-align: right;
+    font-weight: 750;
+  }
+  .actions {
+    margin-block: 1.5rem 1rem;
+  }
+  #edit {
+    margin-right: 1rem;
+  }
+  textarea {
+    width: 100%;
+    min-height: 11rem;
+    font: inherit;
+    margin-top: 0.5rem;
+  }
+  @media (--mobile) {
+    .topline {
+      display: block;
+      margin-bottom: 1.5rem;
+    }
+    .topline p {
+      margin-top: 0.8rem;
+      max-width: 42ch;
+    }
+    h1 {
+      font-size: 14vw;
+    }
+    form,
+    .result {
+      grid-template-columns: 100%;
+    }
+    .photo {
+      display: none;
+    }
+    .panel,
+    .details {
+      padding: 1.2rem;
+    }
+    label {
+      padding: 0.85rem 0.45rem;
+      gap: 0.75rem;
+    }
+    .bottom .btn {
+      padding-inline: 0.8rem;
+    }
+    #refs :global(img:first-child:not(:only-child)),
+    #refs :global(img:nth-child(2):last-child) {
+      grid-column: auto;
+      aspect-ratio: 1;
+    }
+    #refs:has(:nth-child(3)) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    #refs :global(img:only-child) {
+      max-height: 70vw;
+    }
+    .textlink {
+      font-size: 0.75rem;
+    }
+  }
+</style>

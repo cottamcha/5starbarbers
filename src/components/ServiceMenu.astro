@@ -1,0 +1,61 @@
+---
+import { services } from '../data/services';
+interface Props {
+  preview?: boolean;
+}
+const { preview } = Astro.props;
+const items = services.filter((s) => s.confirmed && s.visible);
+---
+
+<div class="board">
+  {!preview && <h2 class="sr">Service menu</h2>}
+  {(preview ? items.slice(0, 3) : items).map((s) => (
+    <div class="row">
+      <div>
+        <h3>{s.name}</h3>
+        {!preview && <p>{s.detail}</p>}
+      </div>
+      <span class="label">
+        {s.price === null
+          ? 'Ask in shop'
+          : s.price.toLocaleString('en-GB', {
+              style: 'currency',
+              currency: 'GBP',
+              minimumFractionDigits: Number.isInteger(s.price) ? 0 : 2,
+            })}
+      </span>
+    </div>
+  ))}
+</div>
+<style>
+  .board {
+    border-top: 3px solid;
+    align-self: start;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    border-bottom: var(--rule);
+    padding-block: clamp(1.4rem, 2.2vw, 3rem);
+  }
+  span {
+    white-space: nowrap;
+  }
+  p {
+    margin-top: 0.65rem;
+    font-size: 1rem;
+  }
+  @media (--phone) {
+    span {
+      font-size: 0.75rem;
+    }
+    h3 {
+      font-size: 1.4rem;
+    }
+    .row {
+      align-items: baseline;
+    }
+  }
+</style>

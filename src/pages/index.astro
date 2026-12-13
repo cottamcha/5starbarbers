@@ -1,0 +1,151 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Hero from '../components/Hero.astro';
+import ServiceMenu from '../components/ServiceMenu.astro';
+import Closing from '../components/Closing.astro';
+import FinderCTA from '../components/FinderCTA.astro';
+import { shop, reviews } from '../data/shop';
+import { photos, imagePath, demonstration, slides } from '../data/photos';
+---
+
+<Layout
+  title={shop.name + ' | Kurdish Barbers in Preston'}
+  description="Walk-in Kurdish barbers on Blackpool Road in Ashton-on-Ribble, Preston. Explore haircuts, skin fades and beard trims, check hours and get directions."
+>
+  <Hero />
+  <section class="pad block split">
+    <div>
+      <div class="label kicker">Services & prices</div>
+      <h2>
+        In the chair<em>.</em>
+      </h2>
+      <a class="textlink" href="/services/">
+        See all services
+      </a>
+    </div>
+    <ServiceMenu preview />
+  </section>
+  <section class="story dark">
+    <figure class="photo">
+      <img
+        src="/photos/craft.webp"
+        srcset="/photos/craft-sm.webp 640w, /photos/craft.webp 1200w"
+        sizes="(max-width:800px) 100vw, 49vw"
+        loading="lazy"
+        alt={slides[1].alt}
+      />
+      {demonstration && <figcaption class="demo">Demo imagery</figcaption>}
+    </figure>
+    <div class="block pad">
+      <h2>
+        Kurdish roots.
+        <br />
+        <em>Preston home.</em>
+      </h2>
+      <p>
+        We’re an independent Kurdish-owned barbershop on{' '}
+        {shop.street.slice(shop.street.indexOf(' ') + 1)}. From your first visit to your usual Friday
+        tidy-up, it starts with a chat about how you want to wear your hair.
+      </p>
+      <a class="textlink" href="/our-story/">
+        Our story
+      </a>
+    </div>
+  </section>
+  <section class="pad block">
+    <div class="heading">
+      <h2>
+        The lookbook<em>.</em>
+      </h2>
+      <a class="textlink" href="/lookbook/">
+        View all styles
+      </a>
+    </div>
+    <div class="selection">
+      {[photos[0], photos[3], photos[1], photos[5]].map((item) => (
+        <a href={'/lookbook/#' + item.id}>
+          <img loading="lazy" width="617" height="617" src={imagePath(item.id)} alt={item.alt} />
+          <h3>{item.title}</h3>
+        </a>
+      ))}
+    </div>
+    {demonstration && (
+      <p class="note">Illustrative styles only. These images do not show our work.</p>
+    )}
+  </section>
+  {reviews
+    .filter((r) => r.verified)
+    .map((r) => (
+      <figure class="pad review">
+        <blockquote>{r.quote}</blockquote>
+        <figcaption>
+          <a class="textlink" href={r.source}>
+            {r.author}
+          </a>
+        </figcaption>
+      </figure>
+    ))}
+  <FinderCTA />
+  <Closing />
+</Layout>
+<style>
+  .story {
+    display: grid;
+    grid-template-columns: 49% 51%;
+  }
+  .story .block {
+    align-self: center;
+  }
+  .story h2 {
+    font-size: clamp(3.1rem, 5.8vw, 9rem);
+  }
+  .story .textlink {
+    border-color: var(--sage);
+  }
+  .story .textlink:hover {
+    color: var(--sage);
+  }
+  .heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+  }
+  .heading a {
+    margin: 0;
+  }
+  .selection {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .selection img {
+    aspect-ratio: 4/5;
+    height: auto;
+  }
+  .selection a:hover h3 {
+    color: var(--red);
+  }
+  .selection h3 {
+    margin-top: 0.85rem;
+    font-size: clamp(1.25rem, 2.1vw, 3rem);
+  }
+  .review {
+    padding-bottom: 3rem;
+    font-size: 2rem;
+  }
+  @media (--mobile) {
+    .story {
+      grid-template-columns: 100%;
+    }
+    .selection {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .story h2 {
+      font-size: 11.5vw;
+    }
+  }
+</style>

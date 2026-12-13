@@ -1,0 +1,51 @@
+---
+const edge = Array.from({ length: 128 }, (_, i) => {
+  const angle = (i * Math.PI) / 64;
+  const r = i % 2 ? 94 : 100;
+  return [100 + r * Math.cos(angle), 100 + r * Math.sin(angle)].join(',');
+}).join(' ');
+---
+
+<svg class="seal" viewBox="0 0 200 200" aria-label="Walk-ins welcome" role="img">
+  <polygon points={edge} fill="var(--sage)" />
+  <circle cx="100" cy="100" r="87" fill="none" stroke="currentColor" stroke-width="1.8" />
+  <defs>
+    <path id="top" d="M33,100a67,67 0 1,1 134,0" />
+    <path id="bottom" d="M20,100a80,80 0 0,0 160,0" />
+    <path
+      id="shear"
+      fill-rule="evenodd"
+      d="M96 106 Q76 74 73 49 Q82 53 89 69 L104 101 L117 120 Q132 114 138 127 C148 148 113 158 111 135 L111 127 L100 111Z M119 134C122 147 139 140 132 128C128 121 117 126 119 134Z"
+    />
+  </defs>
+  <g fill="currentColor">
+    <text>
+      <textPath href="#top" startOffset="50%">
+        WALK-INS
+      </textPath>
+    </text>
+    <text>
+      <textPath href="#bottom" startOffset="50%">
+        WELCOME
+      </textPath>
+    </text>
+    <path d="M27 90l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1ZM173 90l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1Z" />
+    <use href="#shear" />
+    <use href="#shear" transform="translate(200 0) scale(-1 1)" />
+    <path d="M63 137q-3 9-13 10 9 5 17-4Z" />
+    <circle cx="100" cy="103" r="2.6" fill="var(--sage)" />
+  </g>
+</svg>
+<style>
+  .seal {
+    display: block;
+    transform: rotate(13deg);
+    width: 100%;
+    color: var(--ink);
+  }
+  text {
+    font: 900 22px var(--body);
+    letter-spacing: 1.7px;
+    text-anchor: middle;
+  }
+</style>

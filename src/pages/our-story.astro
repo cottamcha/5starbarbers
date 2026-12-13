@@ -1,0 +1,116 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { shop, team } from '../data/shop';
+import { demonstration, slides } from '../data/photos';
+import Closing from '../components/Closing.astro';
+const barbers = team.filter((b) => b.approved);
+---
+
+<Layout
+  title={'Our Story | Independent Kurdish Barbers in Preston | ' + shop.short}
+  description="Meet Five Stars Hair Masters, an independent Kurdish-owned barbershop serving regulars and new faces on Blackpool Road in Preston."
+>
+  <section class="intro">
+    <div class="pad block">
+      <div class="kicker label">Our story</div>
+      <h1>
+        Kurdish roots.
+        <br />
+        Preston home<em>.</em>
+      </h1>
+      <p class="lead">
+        {shop.name} is an independent Kurdish-owned barbershop in {shop.district}. You’ll find us at{' '}
+        {shop.street}.
+      </p>
+    </div>
+    <figure class="photo">
+      <img
+        src="/photos/craft.webp"
+        srcset="/photos/craft-sm.webp 640w, /photos/craft.webp 1200w"
+        sizes="(max-width:800px) 100vw, 49vw"
+        alt={slides[1].alt}
+      />
+      {demonstration && <figcaption class="demo">Demonstration image</figcaption>}
+    </figure>
+  </section>
+  <section class="pad block split dark">
+    <h2>
+      The little
+      <br />
+      details<em>.</em>
+    </h2>
+    <div>
+      <p class="lead">
+        How high to take the fade. Where your hair kicks out at the back. How much to leave on top so
+        it sits right in the morning.
+      </p>
+      <p>
+        Those are the things we like to talk through while you’re in the chair. When a regular asks
+        for “the usual”, it’s those details that make the cut theirs.
+      </p>
+      <p>
+        First time in? Show us a picture, tell us what didn’t work last time or just ask what we’d
+        suggest. You’re as welcome as the familiar face next to you.
+      </p>
+      <a class="textlink" href="/lookbook/">
+        Browse the lookbook
+      </a>
+    </div>
+  </section>
+  {barbers.length > 0 && (
+    <section class="pad block">
+      <h2>
+        Our barbers<em>.</em>
+      </h2>
+      {barbers.map((b) => (
+        <article class="split">
+          {b.portrait && <img src={b.portrait} alt={b.name} loading="lazy" />}
+          <div>
+            <h3>{b.name}</h3>
+            <p>{b.bio}</p>
+          </div>
+        </article>
+      ))}
+    </section>
+  )}
+  <Closing />
+</Layout>
+<style>
+  .intro {
+    display: grid;
+    grid-template-columns: 53% 47%;
+  }
+  h1 {
+    font-size: 6.52vw;
+  }
+  .intro p {
+    max-width: 36ch;
+    margin-top: 2rem;
+  }
+  .photo img {
+    position: absolute;
+    inset: 0;
+  }
+  .dark a {
+    border-color: var(--sage);
+  }
+  .dark a:hover {
+    color: var(--sage);
+  }
+  article {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: var(--rule);
+  }
+  @media (--mobile) {
+    .intro {
+      grid-template-columns: 100%;
+    }
+    h1 {
+      font-size: 13vw;
+    }
+    .photo {
+      aspect-ratio: 1.15;
+    }
+  }
+</style>
