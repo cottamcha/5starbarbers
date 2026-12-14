@@ -1,16 +1,16 @@
 ---
-import { shop, directions, weekly } from '../data/shop';
-import { demonstration, scenes } from '../data/photos';
-import Actions from './Actions.astro';
-import Seal from './Seal.astro';
-import Stars from './Stars.astro';
-import Icon from './Icon.astro';
+import { shop, directions, weekly } from "../data/shop";
+import { demonstration, scenes } from "../data/photos";
+import Actions from "./Actions.astro";
+import Seal from "./Seal.astro";
+import Stars from "./Stars.astro";
+import Icon from "./Icon.astro";
 const words = [
-  'Walk-ins welcome',
-  'Kurdish owned',
-  'Preston based',
-  'Open ' + weekly.filter(Boolean).length + ' days',
-  'Good hair. No shortcuts.',
+  "Walk-ins welcome",
+  "Kurdish owned",
+  "Preston based",
+  "Open " + weekly.filter(Boolean).length + " days",
+  "Good hair. No shortcuts.",
 ];
 ---
 
@@ -35,10 +35,10 @@ const words = [
     </div>
     <h1>
       <span>
-        Good hair<em>.</em>
-      </span>{' '}
+        Preston barbers<em>.</em>
+      </span>{" "}
       <span>
-        No shortcuts<em>.</em>
+        Since 2017<em>.</em>
       </span>
     </h1>
     <p class="lead">
@@ -83,12 +83,17 @@ const words = [
     object-position: 48% 40%;
   }
   picture:after {
-    content: '';
+    content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
     background: #10100f;
-    mask-image: linear-gradient(to right, transparent 20%, #0006 46%, transparent 56%);
+    mask-image: linear-gradient(
+      to right,
+      transparent 20%,
+      #0006 46%,
+      transparent 56%
+    );
   }
   .place {
     text-shadow: 1px 1px 3px #000;
@@ -179,7 +184,7 @@ const words = [
   }
   .ribbon span:before,
   .ribbon > div:after {
-    content: '';
+    content: "";
     width: 2vw;
     height: 2vw;
     background: currentColor;
