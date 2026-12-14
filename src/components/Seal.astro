@@ -7,8 +7,18 @@ const edge = Array.from({ length: 128 }, (_, i) => {
 ---
 
 <svg class="seal" viewBox="0 0 200 200" aria-label="Walk-ins welcome" role="img">
-  <polygon points={edge} fill="var(--sage)" />
+  <polygon points={edge} fill="var(--red)" />
   <circle cx="100" cy="100" r="87" fill="none" stroke="currentColor" stroke-width="1.8" />
+  <circle cx="100" cy="100" r="90" fill="none" stroke="currentColor" stroke-width=".85" />
+  <circle
+    cx="100"
+    cy="100"
+    r="57"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.5"
+    stroke-dasharray="2.4 2.4"
+  />
   <defs>
     <path id="top" d="M33,100a67,67 0 1,1 134,0" />
     <path id="bottom" d="M20,100a80,80 0 0,0 160,0" />
@@ -30,22 +40,25 @@ const edge = Array.from({ length: 128 }, (_, i) => {
       </textPath>
     </text>
     <path d="M27 90l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1ZM173 90l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1Z" />
-    <use href="#shear" />
-    <use href="#shear" transform="translate(200 0) scale(-1 1)" />
-    <path d="M63 137q-3 9-13 10 9 5 17-4Z" />
-    <circle cx="100" cy="103" r="2.6" fill="var(--sage)" />
+    <g transform="translate(15 15) scale(.85)">
+      <use href="#shear" />
+      <use href="#shear" transform="translate(200 0) scale(-1 1)" />
+      <path d="M63 137q-3 9-13 10 9 5 17-4Z" />
+      <circle cx="100" cy="103" r="2.6" fill="var(--red)" />
+    </g>
   </g>
 </svg>
 <style>
   .seal {
     display: block;
-    transform: rotate(13deg);
+    transform: rotate(14deg);
     width: 100%;
-    color: var(--ink);
+    color: var(--paper);
+    mask: url(/ink.png) 0 0/240px;
   }
   text {
-    font: 900 22px var(--body);
-    letter-spacing: 1.7px;
+    font: 900 21px var(--body);
+    letter-spacing: 2.2px;
     text-anchor: middle;
   }
 </style>

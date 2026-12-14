@@ -1,84 +1,175 @@
 ---
-import { categories, photos, imagePath, demonstration } from '../data/photos';
+import { photos, categories, imagePath, lookNotes, demonstration } from '../data/photos';
 import Icon from './Icon.astro';
+import CardActions from './CardActions.astro';
+const notes = Object.values(lookNotes);
+const facets = [
+  ['Style', categories],
+  ['Length', [...new Set(notes.map((n) => n.length))]],
+  ['Texture', [...new Set(notes.flatMap((n) => n.texture))]],
+  ['Daily styling', ['Low', 'Medium', 'High']],
+] as const;
 ---
 
-<div class="filters" role="group" aria-label="Filter styles">
-  {['All', ...categories].map((label, i) => (
-    <button class="label" aria-pressed={i === 0} data-filter={i - 1}>
+<div class="filters">
+  {facets.map(([label, items]) => (
+    <label>
       {label}
-    </button>
+      <select>
+        <option value="">All</option>
+        {items.map((item) => (
+          <option>{item}</option>
+        ))}
+      </select>
+    </label>
   ))}
+  <button class="label reset">Reset</button>
 </div>
-<p class="sr" aria-live="polite" id="count"></p>
+<div class="count meta" aria-live="polite">
+  {photos.length} styles
+</div>
 <div class="gallery">
   {photos.map((p, i) => (
-    <button type="button" class="entry" data-category={p.category} id={p.id} aria-haspopup="dialog">
-      <img
-        src={imagePath(p.id)}
-        width="617"
-        height="617"
-        alt={p.alt}
-        loading={i > 2 ? 'lazy' : 'eager'}
-      />
+    <button type="button" class="entry" data-look={p.id} aria-haspopup="dialog">
+      <span class="frame">
+        <img
+          src={imagePath(p.id)}
+          width="617"
+          height="617"
+          alt={p.alt}
+          loading={i > 2 ? 'lazy' : 'eager'}
+        />
+        <span class="serial meta">FS / {String(i + 1).padStart(2, '0')}</span>
+      </span>
       <span class="display">
         {p.title}
         <Icon name="plus" size={24} />
       </span>
+      <span class="note">
+        {lookNotes[p.id].length} · {lookNotes[p.id].effort} daily styling
+      </span>
     </button>
   ))}
 </div>
-<dialog aria-labelledby="style-title">
+<div class="empty" hidden>
+  <h2>
+    No close match<em>.</em>
+  </h2>
+  <p>Try leaving one choice open, or start with a fresh set of styles.</p>
+  <button class="btn reset">Show all styles</button>
+</div>
+<dialog class="dark" aria-labelledby="style-title">
   <div class="viewer">
-    <button class="dismiss" aria-label="Close viewer" autofocus>
-      <Icon name="close" size={30} />
-    </button>
-    <img alt="" id="reference" />
-    <div class="caption">
-      <button aria-label="Previous style">
-        <Icon name="previous" />
+    <div class="viewer-head">
+      <span class="meta" id="position"></span>
+      <button class="dismiss" aria-label="Close viewer" autofocus>
+        <Icon name="close" size={28} />
       </button>
-      <div aria-live="polite">
-        <h2 id="style-title"></h2>
-        {demonstration && <p class="note">Demo reference</p>}
+    </div>
+    <div class="inside">
+      <div class="picture">
+        <img alt="" id="reference" />
+        <button class="prev" aria-label="Previous style">
+          <Icon name="previous" />
+        </button>
+        <button class="next" aria-label="Next style">
+          <Icon name="next" />
+        </button>
       </div>
-      <button aria-label="Next style">
-        <Icon name="next" />
-      </button>
+      <div class="info">
+        <div aria-live="polite">
+          <div class="folio">Cut reference</div>
+          <h2 id="style-title"></h2>
+          <p id="facts" class="note"></p>
+          <h3 class="label">Ask your barber</h3>
+          <p class="lead" id="ask"></p>
+        </div>
+        <CardActions />
+        {demonstration && (
+          <p class="note warning">
+            AI demonstration image. Your barber will check what suits your hair.
+          </p>
+        )}
+      </div>
     </div>
   </div>
 </dialog>
 <script>
+  import { photos, categories, lookNotes, imagePath } from '../data/photos';
+  import { attachExport } from '../lib/export';
+  import type { Card } from '../lib/recommend';
   const entries = Array.from(document.querySelectorAll<HTMLButtonElement>('.entry'));
-  const filters = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const selects = Array.from(document.querySelectorAll<HTMLSelectElement>('.filters select'));
   const dialog = document.querySelector('dialog')!;
+  const prev = dialog.querySelector<HTMLButtonElement>('.prev')!;
+  const next = dialog.querySelector<HTMLButtonElement>('.next')!;
   const image = dialog.querySelector('img')!;
-  const prev = dialog.querySelector<HTMLButtonElement>('.caption button')!;
-  const next = dialog.querySelector<HTMLButtonElement>('.caption button:last-child')!;
   let active = entries;
   let current = 0;
-  filters.forEach(
+  let card: Card;
+  const clear = attachExport(dialog, () => card);
+  function filter() {
+    const [type, length, texture, effort] = selects.map((el) => el.value);
+    active = entries.filter((entry, i) => {
+      const n = lookNotes[entry.dataset.look!];
+      entry.hidden = Boolean(
+        (type && type !== categories[photos[i].category]) ||
+        (length && length !== n.length) ||
+        (texture && !n.texture.includes(texture)) ||
+        (effort && effort !== n.effort),
+      );
+      return !entry.hidden;
+    });
+    document.querySelector('.count')!.textContent =
+      active.length + (active.length === 1 ? ' style' : ' styles');
+    document.querySelector<HTMLElement>('.empty')!.hidden = active.length > 0;
+    document
+      .querySelector('.gallery')!
+      .classList.toggle('filtered', active.length !== entries.length);
+  }
+  selects.forEach((s) => (s.onchange = filter));
+  document.querySelectorAll<HTMLButtonElement>('.reset').forEach(
     (btn) =>
       (btn.onclick = () => {
-        filters.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-        active = entries.filter((entry) => {
-          entry.hidden = btn.dataset.filter !== '-1' && btn.dataset.filter !== entry.dataset.category;
-          return !entry.hidden;
-        });
-        document.querySelector('#count')!.textContent = active.length + ' styles shown';
-        document
-          .querySelector('.gallery')!
-          .classList.toggle('filtered', active.length !== entries.length);
+        selects.forEach((s) => (s.value = ''));
+        filter();
+        selects[0].focus();
       }),
   );
   function show(index: number) {
     current = (index + active.length) % active.length;
-    const entry = active[current];
-    const src = entry.querySelector('img')!;
-    image.src = src.src;
-    image.alt = src.alt;
-    dialog.querySelector('h2')!.textContent = entry.querySelector('span')!.textContent;
-    prev.disabled = next.disabled = active.length < 2;
+    const p = photos.find((p) => p.id === active[current].dataset.look)!;
+    const n = lookNotes[p.id];
+    image.src = imagePath(p.id);
+    image.alt = p.alt;
+    dialog.querySelector('#position')!.textContent =
+      'Lookbook / ' + (current + 1) + ' of ' + active.length;
+    dialog.querySelector('h2')!.textContent = p.title;
+    dialog.querySelector('#facts')!.textContent = [
+      n.length,
+      n.texture.join(' or '),
+      n.effort + ' daily styling',
+    ]
+      .filter(Boolean)
+      .join(' · ');
+    dialog.querySelector('#ask')!.textContent = n.ask;
+    card = {
+      title: p.title,
+      refs: [p],
+      notes: n.ask,
+      caption: 'Style reference',
+      choices: [
+        ['Style', categories[p.category]],
+        ['Length', n.length],
+        ['Texture', n.texture.length === 4 ? 'All textures' : n.texture.join(' or ') || 'Beard'],
+        ['Daily styling', n.effort],
+        ['Reference', p.title],
+      ],
+    };
+    clear();
+    prev.hidden = next.hidden = active.length === 1;
+    history.replaceState(null, '', '#' + p.id);
+    dialog.scrollTop = 0;
   }
   entries.forEach(
     (entry) =>
@@ -90,82 +181,136 @@ import Icon from './Icon.astro';
   prev.onclick = () => show(current - 1);
   next.onclick = () => show(current + 1);
   dialog.querySelector<HTMLButtonElement>('.dismiss')!.onclick = () => dialog.close();
-  dialog.onkeydown = (e) => {
+  document.addEventListener('keydown', (e) => {
+    if (!dialog.open || e.target instanceof HTMLTextAreaElement) return;
     if (e.key === 'ArrowLeft') show(current - 1);
     if (e.key === 'ArrowRight') show(current + 1);
-  };
-  dialog.addEventListener('close', () => {
-    if (location.hash) history.replaceState(null, '', location.pathname);
   });
-  const initial = entries.find((e) => '#' + e.id === location.hash);
+  dialog.addEventListener('close', () =>
+    history.replaceState(null, '', location.pathname + location.search),
+  );
+  const initial = entries.find((e) => '#' + e.dataset.look === location.hash);
   if (initial) {
     initial.focus();
     initial.click();
-  }
+  } else filter();
 </script>
 <style>
   .filters {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr) auto;
+    align-items: end;
+    gap: 1.6rem;
+    padding-block: 1.5rem;
     border-block: var(--rule);
-    gap: 0.25rem;
-    padding-block: 0.8rem;
-    margin-bottom: 2rem;
+  }
+  label {
+    display: grid;
+    gap: 0.45rem;
+    font-weight: 700;
+    min-width: 0;
+  }
+  select {
+    width: 100%;
+    font: inherit;
+    font-weight: 500;
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid;
+    padding: 0.75rem 2.3rem 0.75rem 0.8rem;
+    cursor: pointer;
+    appearance: none;
+    background: url(/chevron.svg) no-repeat right 0.75rem center;
+    border-radius: 0;
   }
   .filters button {
-    padding: 0.7rem 1rem;
-    min-height: 44px;
+    min-height: 46px;
+    text-decoration: underline;
+    text-underline-offset: 0.25rem;
   }
-  .filters button:hover {
-    background: var(--sage);
-  }
-  .filters [aria-pressed='true'] {
-    background: var(--ink);
-    color: white;
+  .count {
+    margin: 1.4rem 0;
   }
   .gallery {
     display: grid;
     grid-template-columns: repeat(12, 1fr);
-    gap: 3rem var(--gap);
+    gap: 4.5vw 2.2vw;
     align-items: start;
   }
   .entry {
     grid-column: span 4;
     text-align: left;
   }
+  .frame {
+    position: relative;
+    display: block;
+    overflow: hidden;
+  }
+  .serial {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    background: var(--paper);
+    color: var(--ink);
+  }
   .entry img {
     aspect-ratio: 1;
+    object-position: 50% 18%;
+    transition: transform 0.38s;
   }
-  .entry span {
+  .entry .display {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-top: 1rem;
-    font-size: clamp(1.4rem, 2vw, 3rem);
-    letter-spacing: 0;
+    margin: 0.95rem 0 0.4rem;
+    font-size: clamp(1.6rem, 2.6vw, 4rem);
   }
-  .entry:hover {
+  .entry:hover .display {
     color: var(--red);
   }
-  .gallery:not(.filtered) .entry:nth-child(5n + 2) img {
-    aspect-ratio: 4/5;
+  .entry:hover img {
+    transform: scale(1.025);
   }
-  .gallery:not(.filtered) .entry:nth-child(5n + 4) {
+  .gallery:not(.filtered) .entry:nth-child(1) {
     grid-column: span 7;
   }
-  .gallery:not(.filtered) .entry:nth-child(5n + 5) {
+  .gallery:not(.filtered) .entry:nth-child(1) img {
+    aspect-ratio: 1.32;
+  }
+  .gallery:not(.filtered) .entry:nth-child(2) {
+    grid-column: 9/13;
+    align-self: end;
+  }
+  .gallery:not(.filtered) .entry:nth-child(2) img,
+  .gallery:not(.filtered) .entry:nth-child(4) img,
+  .gallery:not(.filtered) .entry:nth-child(6) img {
+    aspect-ratio: 4/5;
+  }
+  .gallery:not(.filtered) .entry:nth-child(3) {
+    margin-top: 5vw;
+  }
+  .gallery:not(.filtered) .entry:nth-child(5) {
+    align-self: end;
+  }
+  .gallery:not(.filtered) .entry:nth-child(6) {
+    grid-column: span 3;
+  }
+  .gallery:not(.filtered) .entry:nth-child(7) {
     grid-column: span 5;
   }
-  .gallery:not(.filtered) .entry:nth-child(5n + 4) img {
-    aspect-ratio: 1.33;
-    object-position: center 20%;
+  .gallery:not(.filtered) .entry:nth-child(8) {
+    align-self: center;
   }
-  .gallery:not(.filtered) .entry:nth-child(5n + 5) img {
-    aspect-ratio: 0.93;
+  .empty {
+    padding: 3rem 0;
+  }
+  .empty button {
+    margin-top: 1.5rem;
   }
   dialog {
     background: var(--ink);
-    color: white;
+    color: var(--paper);
     max-height: none;
     max-width: none;
     height: 100dvh;
@@ -181,72 +326,137 @@ import Icon from './Icon.astro';
     overflow: hidden;
   }
   .viewer {
-    display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
-    height: 100%;
-    padding: calc(4rem + env(safe-area-inset-top)) var(--gutter)
-      calc(1rem + env(safe-area-inset-bottom));
+    padding: env(safe-area-inset-top) var(--gutter) calc(1rem + env(safe-area-inset-bottom));
   }
-  .viewer img {
-    height: 100%;
-    object-fit: contain;
-  }
-  .dismiss {
-    position: absolute;
-    top: calc(0.5rem + env(safe-area-inset-top));
-    right: var(--gutter);
-  }
-  .viewer button {
-    height: 48px;
-    width: 48px;
-    display: grid;
-    place-items: center;
-  }
-  .caption {
+  .viewer-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 1rem;
-    width: min(100%, 80vh);
-    margin: 1rem auto 0;
-    text-align: center;
+    padding-block: 0.6rem;
+    background: var(--ink);
+    position: sticky;
+    top: 0;
+    z-index: 2;
   }
-  .caption h2 {
-    font-size: clamp(1.55rem, 2.5vw, 3rem);
+  .viewer-head button,
+  .picture button {
+    width: 48px;
+    height: 48px;
+    background: var(--ink);
+    display: grid;
+    place-items: center;
+    color: white;
   }
-  .caption button {
-    border: 1px solid;
-    flex-shrink: 0;
+  .inside {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 5vw;
+    min-height: calc(100dvh - 6rem);
   }
-  .caption p {
-    margin: 0.25rem auto 0;
+  .picture {
+    position: relative;
+  }
+  .picture img {
+    width: 100%;
+    height: min(49vw, 80dvh);
+    object-fit: contain;
+  }
+  .picture button {
+    position: absolute;
+    top: calc(50% - 24px);
+    border: 1px solid var(--paper);
+  }
+  .next {
+    right: 0;
+  }
+  .prev {
+    left: 0;
+  }
+  .info h2 {
+    font-size: clamp(3.25rem, 6.3vw, 8rem);
+    color: var(--sage);
+  }
+  .info h3 {
+    font-family: var(--mono);
+    margin: 2rem 0 0.6rem;
+  }
+  .info p {
+    margin: 1rem 0;
+  }
+  .warning {
+    color: var(--sand);
   }
   @media (--mobile) {
+    .filters {
+      gap: 1rem;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      padding-bottom: 0.5rem;
+    }
     .filters button {
-      padding: 0.65rem;
-      font-size: 0.78rem;
+      grid-column: 2;
+      justify-self: end;
+    }
+    .count {
+      margin-top: -2.4rem;
+      margin-bottom: 2rem;
+      width: 50%;
     }
     .gallery {
       grid-template-columns: 1fr 1fr;
-      gap: 1.8rem 0.9rem;
+      gap: 2rem 0.9rem;
     }
-    .gallery .entry:nth-child(n) {
+    .gallery .entry:nth-child(n),
+    .gallery:not(.filtered) .entry:nth-child(n) {
       grid-column: span 1;
+      margin: 0;
+      align-self: start;
     }
-    .gallery:not(.filtered) .entry:nth-child(5n + 4),
-    .gallery:not(.filtered) .entry:nth-child(5n + 5),
-    .gallery .entry:only-child {
-      grid-column: span 2;
+    .gallery:not(.filtered) .entry:nth-child(1),
+    .gallery:not(.filtered) .entry:nth-child(6),
+    .gallery.filtered:has(.entry:not([hidden])):not(:has(.entry:not([hidden]) ~ .entry:not([hidden])))
+      .entry {
+      grid-column: 1/-1;
     }
-    .entry span {
-      font-size: 1.14rem;
-      gap: 0.35rem;
+    .gallery:not(.filtered) .entry:nth-child(6) img {
+      aspect-ratio: 1.3;
     }
-    .entry span :global(svg) {
-      width: 16px;
+    .entry .display {
+      font-size: clamp(1.2rem, 4vw, 2rem);
     }
-    .caption h2 {
-      font-size: 1.3rem;
+    .entry :global(svg) {
+      width: 18px;
+    }
+    .serial {
+      font-size: 0.75rem;
+      top: 0.4rem;
+      left: 0.4rem;
+    }
+    .inside {
+      display: block;
+      min-height: 0;
+    }
+    .viewer-head {
+      padding-block: 0.3rem;
+    }
+    .picture img {
+      height: min(84vw, 45dvh);
+    }
+    .info {
+      padding-block: 1.6rem;
+    }
+    .info .folio {
+      margin-bottom: 0.7rem;
+    }
+    .info h2 {
+      font-size: clamp(2.6rem, 10vw, 4rem);
+    }
+    .info h3 {
+      margin-top: 1.25rem;
+    }
+    .info p {
+      margin-block: 0.6rem;
     }
   }
 </style>

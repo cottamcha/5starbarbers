@@ -1,0 +1,65 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Plate from '../components/Plate.astro';
+---
+
+<Layout
+  title="Page not found | Five Stars Hair Masters"
+  description="Find your way back to Five Stars Hair Masters in Preston."
+>
+  <section class="pad block">
+    <div>
+      <div class="folio">404 / Page not found</div>
+      <h1>
+        A little
+        <br />
+        off the top<em>.</em>
+      </h1>
+      <p>We can’t find that page. The shop’s still here.</p>
+      <div class="actions">
+        <a class="btn red" href="/">
+          Back home
+        </a>
+        <a class="btn outline" href="/visit-us/">
+          Visit us
+        </a>
+      </div>
+    </div>
+    <div class="print">
+      <Plate id="tools" eager />
+      <span class="tape"></span>
+    </div>
+  </section>
+</Layout>
+<style>
+  section {
+    display: grid;
+    grid-template-columns: 52% 38%;
+    gap: 6%;
+    align-items: center;
+  }
+  h1 {
+    font-size: 8vw;
+  }
+  .actions {
+    margin-top: 1.6rem;
+  }
+  .print {
+    position: relative;
+    transform: rotate(4deg);
+    border: 8px solid #faf7ee;
+    box-shadow: 2px 3px 7px #17171444;
+  }
+  @media (--mobile) {
+    section {
+      display: block;
+    }
+    h1 {
+      font-size: 15vw;
+    }
+    .print {
+      width: 70%;
+      margin: 3rem auto 1rem;
+    }
+  }
+</style>

@@ -1,4 +1,5 @@
 ---
+import Status from './Status.astro';
 import Brand from './Brand.astro';
 import Icon from './Icon.astro';
 import { pages } from '../data/shop';
@@ -14,9 +15,11 @@ const current = (path: string) => (Astro.url.pathname === path ? 'page' : undefi
       </a>
     ))}
   </nav>
+  <div class="hours">
+    <Status />
+  </div>
   <a class="btn finder" href="/cut-finder/" aria-current={current('/cut-finder/')}>
-    <Icon name="scissors" />
-    Cut Finder
+    <Icon name="scissors" /> Cut Finder
   </a>
   <button class="toggle" aria-label="Menu" aria-controls="navigation" aria-expanded="false">
     <Icon name="menu" size={26} />
@@ -70,6 +73,26 @@ const current = (path: string) => (Astro.url.pathname === path ? 'page' : undefi
   </style>
 </noscript>
 <style>
+  .hours {
+    margin-left: auto;
+  }
+  .hours :global(.status a) {
+    display: grid;
+    gap: 0.18rem;
+    font-size: 0.8rem;
+  }
+  .hours :global(.status strong:after) {
+    display: none;
+  }
+  .hours :global(.status span) {
+    font: 600 0.8rem var(--body);
+    text-transform: none;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  .hours :global(.status strong:before) {
+    box-shadow: 0 0 0 3px #17171410;
+  }
   header {
     display: flex;
     align-items: center;
@@ -78,12 +101,13 @@ const current = (path: string) => (Astro.url.pathname === path ? 'page' : undefi
     position: relative;
     z-index: 5;
     background: var(--paper);
-    padding-block: 1.1rem;
+    padding-block: 0.95rem;
     border-bottom: var(--rule);
   }
   nav {
     display: flex;
-    gap: clamp(1.2rem, 3vw, 4rem);
+    gap: clamp(1.15rem, 2.6vw, 4rem);
+    margin-left: auto;
   }
   nav a {
     font-size: 0.9rem;
@@ -93,13 +117,92 @@ const current = (path: string) => (Astro.url.pathname === path ? 'page' : undefi
     padding-block: 0.8em;
     position: relative;
   }
-  nav a:hover:after,
-  nav a[aria-current]:after {
-    content: '';
+  nav a[aria-current]:before {
+    content: '★';
+    font-size: 1.1em;
     position: absolute;
-    inset: auto 0 3px;
-    height: 3px;
+    right: calc(100% + 0.32rem);
+    color: var(--red);
+    line-height: 1;
+  }
+  nav a:after {
+    content: '';
+    height: 2px;
     background: var(--red);
+    position: absolute;
+    bottom: 4px;
+    left: 0;
+    width: 0;
+    transition: width 0.2s;
+  }
+  nav a:hover:after {
+    width: 100%;
+  }
+  header .finder {
+    background: var(--red);
+    color: white;
+    box-shadow: 3px 3px 0 var(--ink);
+    margin-left: 1vw;
+  }
+  header .finder:hover {
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow: 3px 3px 0 var(--red);
+  }
+  header .finder,
+  nav a {
+    white-space: nowrap;
+    flex-wrap: nowrap;
+  }
+  @media (min-width: 50.01rem) and (max-width: 78rem) {
+    header {
+      --brand-size: 1.58rem;
+    }
+    nav {
+      gap: 2.1vw;
+    }
+    nav a {
+      font-size: 0.81rem;
+    }
+    header .finder {
+      font-size: 0.81rem;
+      padding-inline: 1rem;
+      margin-left: 0.25rem;
+    }
+  }
+  @media (min-width: 50.01rem) and (max-width: 63rem) {
+    .hours :global(.status span) {
+      display: none;
+    }
+    .hours :global(.status a) {
+      font-size: 0.75rem;
+    }
+    header .finder {
+      padding-inline: 0.7rem;
+      font-size: 0.78rem;
+    }
+    header {
+      gap: 0.65rem;
+    }
+    nav {
+      gap: 1.55vw;
+    }
+  }
+  @media (min-width: 50.01rem) and (max-width: 54rem) {
+    .hours {
+      display: none;
+    }
+    header .finder {
+      margin-left: auto;
+    }
+  }
+  @media (min-width: 50.01rem) and (max-width: 57rem) {
+    nav a[aria-current]:before {
+      display: none;
+    }
+    nav a[aria-current]:after {
+      width: 100%;
+    }
   }
   .toggle {
     display: none;
@@ -152,7 +255,33 @@ const current = (path: string) => (Astro.url.pathname === path ? 'page' : undefi
     nav a:after {
       display: none;
     }
+    nav a[aria-current]:before {
+      right: 0.3em;
+    }
+    .hours :global(.status a) {
+      font-size: 0.765rem;
+    }
+    .hours :global(.status span) {
+      font-size: 0.75rem;
+      white-space: normal;
+    }
+    nav {
+      counter-reset: menu;
+    }
+    nav a {
+      counter-increment: menu;
+    }
+    nav a:before,
+    nav a[aria-current]:before {
+      content: counter(menu, decimal-leading-zero);
+      position: static;
+      font: 600 0.85rem var(--mono);
+      vertical-align: middle;
+      margin-right: 1rem;
+      color: var(--red);
+    }
     header .finder {
+      display: none;
       margin-left: auto;
       padding-block: 0.5rem;
       font-size: 0.795rem;

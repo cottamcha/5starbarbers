@@ -1,14 +1,17 @@
 @import '@fontsource/anton/latin-400.css';
 @import '@fontsource-variable/archivo';
 :root {
-  --ink: #151613;
-  --paper: #f1eee5;
-  --sage: #d4dfb7;
-  --red: #a6382c;
+  --ink: #171714;
+  --paper: #ede8dc;
+  --sage: #b9bf99;
+  --red: #a93629;
+  --olive: #a7ac83;
+  --sand: #c7b89d;
+  --mono: 'Courier New', monospace;
   --body: 'Archivo Variable', Arial, sans-serif;
   --display: Anton, Impact, 'Arial Narrow', sans-serif;
   --rule: 1.3px solid var(--ink);
-  --gutter: 5vw;
+  --gutter: 5.3vw;
   --space: clamp(3.75rem, 7vw, 9rem);
   --gap: clamp(1rem, 2vw, 2.5rem);
   --title: clamp(3.7rem, 8.9vw, 13rem);
@@ -42,7 +45,7 @@ body:after {
   z-index: 10;
   pointer-events: none;
   background: url(/grain.svg);
-  opacity: 0.045;
+  opacity: 0.073;
 }
 img {
   display: block;
@@ -192,6 +195,11 @@ h3 + p {
   flex-wrap: wrap;
 }
 .btn {
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s,
+    background 0.15s,
+    color 0.15s;
   min-height: 3.5rem;
   justify-content: center;
   padding: 0.85rem clamp(1rem, 1.8vw, 2rem);
@@ -214,7 +222,7 @@ h3 + p {
   background: var(--sage);
   border-color: var(--ink);
 }
-.red:hover,
+.btn.red:hover:not(:disabled),
 .sage .btn:hover:not(:disabled) {
   background: var(--ink);
   color: white;
@@ -245,7 +253,7 @@ h3 + p {
   position: absolute;
   bottom: 0.8rem;
   left: 0.8rem;
-  background: #151613dd;
+  background: #171714dd;
   color: white;
   padding: 0.35rem 0.5rem;
   font-size: 0.75rem;
@@ -267,7 +275,7 @@ h3 + p {
     scroll-padding-bottom: calc(70px + env(safe-area-inset-bottom));
   }
   body {
-    padding-bottom: calc(56px + env(safe-area-inset-bottom));
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
   }
   .split {
     grid-template-columns: 1fr;

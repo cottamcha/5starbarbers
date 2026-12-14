@@ -1,23 +1,58 @@
 ---
 import Actions from './Actions.astro';
 import { address } from '../data/shop';
+import Status from './Status.astro';
 ---
 
-<section class="pad block sage split">
-  <h2>
-    Walk right in<em>.</em>
-  </h2>
+<section class="pad close">
+  <div>
+    <Status />
+    <h2>
+      Walk right in<em>.</em>
+    </h2>
+  </div>
   <div>
     <p class="lead">{address}</p>
     <Actions />
+    <a class="textlink" href="/visit-us/">
+      Hours & visiting information
+    </a>
   </div>
 </section>
 <style>
-  section {
-    align-items: center;
+  .close {
+    background: var(--sand);
+    padding-block: clamp(3rem, 5.5vw, 8rem);
+    display: flex;
     gap: 2rem;
+    align-items: center;
+    justify-content: space-between;
+    border-top: var(--rule);
+  }
+  h2 {
+    font-size: 7.65vw;
+    letter-spacing: -0.025em;
+    margin-top: 1.2rem;
   }
   p {
-    margin-bottom: 1.3rem;
+    margin-bottom: 1.25rem;
+    font-size: clamp(1rem, 1.36vw, 1.7rem);
+  }
+  .textlink {
+    margin-top: 0.6rem;
+  }
+  @media (--mobile) {
+    .close {
+      display: block;
+    }
+    .close div + div {
+      margin-top: 1.25rem;
+    }
+    h2 {
+      font-size: 13vw;
+    }
+    p {
+      max-width: 30ch;
+    }
   }
 </style>

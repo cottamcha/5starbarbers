@@ -1,6 +1,6 @@
 ---
 import { shop } from '../data/shop';
-import { demonstration } from '../data/photos';
+import { demonstration, scenes } from '../data/photos';
 interface Props {
   title: string;
   description: string;
@@ -24,6 +24,7 @@ const schema = {
 ---
 
 <title>{title}</title>
+{Astro.url.pathname.includes('404') && <meta name="robots" content="noindex" />}
 <meta name="description" content={description} />
 <link rel="canonical" href={url} />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -34,10 +35,7 @@ const schema = {
 <meta property="og:description" content={description} />
 <meta property="og:url" content={url} />
 <meta property="og:image" content={new URL('/photos/hero.webp', Astro.site)} />
-<meta
-  property="og:image:alt"
-  content={(demonstration ? 'Illustrative image. ' : '') + 'Barber blending a fade with clippers'}
-/>
+<meta property="og:image:alt" content={(demonstration ? 'Illustrative image. ' : '') + scenes.hero} />
 <script
   type="application/ld+json"
   is:inline

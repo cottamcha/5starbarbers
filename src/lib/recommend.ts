@@ -14,13 +14,17 @@ export function recommend(answers: number[]) {
   const title = top.name + ' / ' + finish.toLowerCase();
   const notes = [
     top.ask,
-    textureAdvice[texture],
+    length === 0 ? '' : textureAdvice[texture],
     sides === 4
       ? 'Keep the sides natural with no fade.'
       : finish +
         ' on the sides.' +
         (care === 0 && sides < 3 ? ' Leave a little shadow for a softer grow-out.' : ''),
-    care === 2 && length === 0 ? 'Keep the outline crisp.' : upkeep[care],
+    length === 0
+      ? care === 0
+        ? 'Keep the finish natural.'
+        : 'Keep the outline crisp.'
+      : upkeep[care],
     beard === 0
       ? sides === 4
         ? 'Shape the beard and tidy the cheek line.'

@@ -1,43 +1,77 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { shop, address, faqs, call } from '../data/shop';
+import { shop, address, faqs, call, directions, visitDetails } from '../data/shop';
 import Status from '../components/Status.astro';
-import Actions from '../components/Actions.astro';
 import Icon from '../components/Icon.astro';
 ---
 
 <Layout
   title={'Visit Us | Lane Ends Barbers, Preston | ' + shop.short}
-  description={'Find ' + shop.name + ' at ' + address + '. Check opening times, call the shop and get directions for a walk-in cut.'}
+  description={
+    'Find ' +
+    shop.name +
+    ' at ' +
+    address +
+    '. Check opening times, call the shop and get directions for a walk-in cut.'
+  }
 >
-  <section class="pad block split">
-    <div>
-      <div class="label kicker">{shop.district}</div>
+  <section class="pad visit">
+    <div class="location">
+      <div class="folio">Visit us / {shop.city}</div>
       <h1>
-        Visit us<em>.</em>
+        {shop.street.replace(/^\d+ /, '')}
+        <em>.</em>
       </h1>
-      <p class="lead">
-        {shop.street}
-        <br />
-        {shop.district}
-        <br />
+      <p class="lead" id="address">
+        {shop.street},<br />
+        {shop.district},<br />
         {shop.city}, {shop.postcode}
       </p>
-      <a href={call} class="textlink">
-        {shop.phone}
-      </a>
-      <p>Walk-ins welcome. No booking needed.</p>
-      <Actions />
+      <button id="copy-address" class="textlink">
+        <Icon name="copy" size={17} /> Copy address
+      </button>
+      <span role="status" class="note"></span>
+      <div class="actions">
+        <a href={directions} class="btn red">
+          <Icon name="pin" />
+          Get directions
+        </a>
+        <a href={call} class="btn outline">
+          <Icon name="phone" />
+          {shop.phone}
+        </a>
+      </div>
+      <p>
+        Walk straight in. No booking needed. If you’re coming towards closing time, give us a ring
+        first.
+      </p>
+      {visitDetails.shopfront && (
+        <img src={visitDetails.shopfront} alt={shop.name + ' shopfront'} loading="lazy" />
+      )}
+      {visitDetails.parking && (
+        <p>
+          <b>Parking</b> {visitDetails.parking}
+        </p>
+      )}
+      {visitDetails.access && (
+        <p>
+          <b>Access</b> {visitDetails.access}
+        </p>
+      )}
     </div>
-    <div>
-      <h2>Opening hours</h2>
-      <Status table />
-      <p class="note">All times are local to Preston. Call ahead for bank holiday hours.</p>
+    <div class="board">
+      <Status table sign />
+      <h2>
+        This week<span class="sr">’s opening hours</span>
+      </h2>
+      <p class="note">Local time in {shop.city}. Call ahead for bank holiday hours.</p>
     </div>
   </section>
-  <section class="pad block split sage">
+  <section class="pad block split faq">
     <h2>
-      Before you visit<em>.</em>
+      Before you
+      <br />
+      <span class="stroke">visit.</span>
     </h2>
     <div>
       {faqs.map(([q, a]) => (
@@ -52,21 +86,92 @@ import Icon from '../components/Icon.astro';
     </div>
   </section>
 </Layout>
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('#copy-address')!;
+  const address = document.querySelector<HTMLElement>('#address')!;
+  btn.onclick = async () => {
+    const status = btn.nextElementSibling!;
+    try {
+      await navigator.clipboard.writeText(address.innerText.replace(/\n/g, ' '));
+      status.textContent = 'Address copied.';
+    } catch {
+      window.getSelection()?.selectAllChildren(address);
+      status.textContent = 'Address selected. Use Copy.';
+    }
+  };
+</script>
 <style>
-  h2 {
-    font-size: clamp(2.6rem, 4.5vw, 6rem);
-    margin-bottom: 1.6rem;
+  .visit {
+    display: grid;
+    grid-template-columns: 1fr 40%;
+    gap: 6vw;
+    align-items: start;
+    padding-block: clamp(3rem, 5vw, 7rem);
   }
-  p {
+  h1 {
+    font-size: 9.3vw;
+    line-height: 1.02;
+    mask: url(/ink.png) 0 0/300px;
+  }
+  .location p {
+    max-width: 37ch;
+    margin-top: 1.5rem;
+  }
+  .location img {
     margin-block: 1.5rem;
   }
-  .lead {
-    margin-bottom: 0.3rem;
+  #address {
+    font-size: clamp(1.2rem, 1.7vw, 2rem);
+    max-width: 26ch;
     font-weight: 650;
   }
   .textlink {
-    font-size: 1.15rem;
-    margin: 0;
+    margin: 0 1rem 2.15rem 0;
+    font-size: 0.8rem;
+  }
+  .board {
+    display: grid;
+    gap: 0 1rem;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding-top: 0.5rem;
+  }
+  .board :global(.sign) {
+    max-width: 100%;
+  }
+  .board :global(.sign a) {
+    padding-inline: clamp(0.5rem, 1.35vw, 1.5rem);
+  }
+  .board :global(.sign strong) {
+    font-size: clamp(2rem, 3.5vw, 5rem);
+    white-space: nowrap;
+  }
+  .board :global(table),
+  .board p {
+    grid-column: 1/-1;
+  }
+  .board :global(table) {
+    grid-row: 2;
+  }
+  .board h2 {
+    grid-row: 1;
+    grid-column: 2;
+    margin-bottom: 1.5rem;
+  }
+  .board h2 {
+    font-size: clamp(2.2rem, 3.2vw, 4rem);
+    text-align: right;
+    max-width: 3em;
+  }
+  .board p {
+    margin-top: 1rem;
+  }
+  .board :global(table) {
+    margin-top: 0.25rem;
+  }
+  .faq {
+    background: var(--sand);
+    border-top: var(--rule);
   }
   details {
     border-top: var(--rule);
@@ -81,7 +186,7 @@ import Icon from '../components/Icon.astro';
     justify-content: space-between;
     gap: 1rem;
     padding-block: 1.5rem;
-    font-size: 1.18rem;
+    font-size: 1.15rem;
     font-weight: 750;
   }
   summary::-webkit-details-marker {
@@ -91,6 +196,54 @@ import Icon from '../components/Icon.astro';
     transform: rotate(45deg);
   }
   details p {
-    margin-top: 0;
+    padding-bottom: 1.6rem;
+  }
+  @media (max-width: 66rem) {
+    .board h2 {
+      font-size: 1.8rem;
+    }
+    .board :global(.sign a) {
+      padding: 0.6rem 0.7rem;
+    }
+    .visit {
+      gap: 3vw;
+    }
+  }
+  @media (--mobile) {
+    .visit {
+      grid-template-columns: 1fr;
+      gap: 2.25rem;
+    }
+    .location p {
+      max-width: 42ch;
+    }
+    .board h2 {
+      font-size: 2.5rem;
+    }
+    h1 {
+      font-size: 15.8vw;
+    }
+    .textlink {
+      margin-bottom: 1.5rem;
+    }
+  }
+  @media (min-width: 50.01rem) and (max-width: 59rem) {
+    .board :global(.sign strong) {
+      font-size: 1.75rem;
+    }
+  }
+  @media (max-width: 25rem) {
+    .board h2 {
+      font-size: 1.65rem;
+    }
+    .board :global(.sign strong) {
+      font-size: 1.7rem;
+    }
+    .board :global(.sign span) {
+      font-size: 0.76rem;
+    }
+    .actions .btn {
+      padding-inline: 0.45rem;
+    }
   }
 </style>

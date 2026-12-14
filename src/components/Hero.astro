@@ -1,15 +1,38 @@
 ---
 import { shop, directions, weekly } from '../data/shop';
-import { demonstration, slides, imagePath } from '../data/photos';
+import { demonstration, scenes } from '../data/photos';
 import Actions from './Actions.astro';
 import Seal from './Seal.astro';
+import Stars from './Stars.astro';
 import Icon from './Icon.astro';
-import Status from './Status.astro';
+const words = [
+  'Walk-ins welcome',
+  'Kurdish owned',
+  'Preston based',
+  'Open ' + weekly.filter(Boolean).length + ' days',
+  'Good hair. No shortcuts.',
+];
 ---
 
-<section class="hero">
-  <div class="intro">
-    <Status />
+<section class="hero dark pad">
+  <picture>
+    <source media="(max-width: 46rem)" srcset="/photos/campaign-mobile.webp" />
+    <img
+      src="/photos/campaign.webp"
+      srcset="/photos/campaign-sm.webp 1280w, /photos/campaign.webp 1860w"
+      sizes="100vw"
+      alt={scenes.campaign}
+      fetchpriority="high"
+      width="1860"
+      height="845"
+    />
+  </picture>
+  <div class="copy">
+    <div class="place meta">
+      <Stars />
+      <i></i>
+      {shop.city}, {shop.county}
+    </div>
     <h1>
       <span>
         Good hair<em>.</em>
@@ -24,325 +47,279 @@ import Status from './Status.astro';
     </p>
     <Actions />
     <a class="address" href={directions}>
-      <Icon name="pin" size={18} />
+      <Icon name="pin" size={17} />
       {shop.street}, {shop.city}, {shop.postcode}
     </a>
   </div>
-  <div
-    class="campaign"
-    role="region"
-    aria-label="Barbering photographs"
-    aria-roledescription="carousel"
-  >
-    {slides.map(({ id, alt }, i) => (
-      <img
-        hidden={i !== 0}
-        alt={alt}
-        width="1200"
-        height="1200"
-        src={imagePath(id)}
-        srcset={i < 2 ? imagePath(id + '-sm') + ' 640w, ' + imagePath(id) + ' 1200w' : undefined}
-        sizes="(max-width: 800px) 100vw, 49vw"
-        loading={i ? 'lazy' : 'eager'}
-        fetchpriority={i ? 'low' : 'high'}
-      />
-    ))}
-    <div class="stamp">
-      <Seal />
-    </div>
-    <div class="controls">
-      <div class="counter" aria-live="polite">
-        <span>01</span>
-        <i></i>0{slides.length}
-      </div>
-      {demonstration && <small>Demo imagery</small>}
-      <button aria-label="Previous photograph">
-        <Icon name="previous" />
-      </button>
-      <button aria-label="Next photograph">
-        <Icon name="next" />
-      </button>
-    </div>
+  <div class="stamp">
+    <Seal />
   </div>
+  {demonstration && <small>Demo imagery</small>}
 </section>
-<div class="band sage">
-  {[
-    'Walk-ins welcome',
-    'Kurdish owned',
-    'Preston based',
-    'Open ' + weekly.filter(Boolean).length + ' days',
-  ].map((word) => (
-    <span>{word}</span>
-  ))}
+<div class="ribbon">
+  <div>
+    {words.map((word) => (
+      <span>{word}</span>
+    ))}
+  </div>
 </div>
-<script>
-  const images = document.querySelectorAll<HTMLImageElement>('.campaign img');
-  let current = 0;
-  document.querySelectorAll<HTMLButtonElement>('.controls button').forEach(
-    (btn, i) =>
-      (btn.onclick = () => {
-        images[current].hidden = true;
-        current = (current + (i ? 1 : -1) + images.length) % images.length;
-        images[current].hidden = false;
-        document.querySelector('.counter span')!.textContent = String(current + 1).padStart(2, '0');
-        document
-          .querySelector<HTMLElement>('.counter i')!
-          .style.setProperty('--part', ((current + 1) / images.length) * 100 + '%');
-      }),
-  );
-</script>
 <style>
   .hero {
-    display: grid;
-    grid-template-columns: 51% 49%;
-    border-bottom: var(--rule);
+    isolation: isolate;
+    position: relative;
+    overflow: clip;
+    background: #10100f;
+    padding-block: 4.65vw 3.6vw;
   }
-  .intro {
-    padding: 5.15vw 0 4.3vw var(--gutter);
+  picture,
+  picture img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+  }
+  picture img {
+    object-position: 48% 40%;
+  }
+  picture:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: #10100f;
+    mask-image: linear-gradient(to right, transparent 20%, #0006 46%, transparent 56%);
+  }
+  .place {
+    text-shadow: 1px 1px 3px #000;
     display: flex;
-    align-items: flex-start;
-    flex-direction: column;
-    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    letter-spacing: 0.1em;
+  }
+  .place i {
+    width: 3.2vw;
+    height: 1px;
+    background: currentColor;
+  }
+  .place :global(svg) {
+    color: #d54a38;
   }
   h1 {
-    max-width: 100%;
-    font-size: 9.12vw;
-    line-height: 1.035;
-    margin: 2.15vw 0 1.95vw;
-    letter-spacing: -0.011em;
-    word-spacing: 0.018em;
+    font-size: 10.55vw;
+    line-height: 0.995;
+    margin: 2vw 0 1.9vw;
+    letter-spacing: -0.014em;
+    mask: url(/ink.png) 0 0/280px;
   }
   h1 span {
     display: block;
-    width: max-content;
     white-space: nowrap;
+    transform: scaleX(0.81);
     transform-origin: left;
-    transform: scaleX(0.835);
+  }
+  h1 em {
+    color: #c83e2e;
   }
   .lead {
-    margin: 0 0 2.2vw;
-    font-size: clamp(1rem, 1.44vw, 2rem);
-    line-height: 1.48;
+    margin: 0 0 1.95vw;
+    font-size: clamp(1.08rem, 1.42vw, 2.1rem);
+    line-height: 1.4;
   }
   .address {
     display: flex;
-    gap: 0.45rem;
     align-items: center;
-    font-size: clamp(0.875rem, 1.08vw, 1.25rem);
-    font-weight: 550;
-    margin-top: 1.65vw;
+    width: fit-content;
+    gap: 0.5rem;
+    margin-top: 1.6vw;
+    font-size: clamp(0.9rem, 1.03vw, 1.2rem);
+    font-weight: 500;
   }
   .address:hover {
     text-decoration: underline;
   }
-  .campaign {
-    position: relative;
-    background: var(--ink);
-    min-height: 46vw;
-    color: white;
-  }
-  .campaign img {
-    position: absolute;
-    inset: 0;
-    height: 100%;
-    object-position: 50% 40%;
-  }
-  .campaign [hidden] {
-    display: none;
-  }
   .stamp {
     position: absolute;
-    top: 5%;
-    right: 5%;
-    width: 21.5%;
-  }
-  .controls {
-    position: absolute;
-    bottom: 4.4%;
-    left: 5%;
-    right: 5%;
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-  }
-  .counter {
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
-    font-weight: 700;
-    font-size: 0.9rem;
-    letter-spacing: 0.04em;
-    text-shadow: 0 1px 4px black;
-  }
-  .counter i {
-    width: 6vw;
-    height: 2px;
-    background: #ffffff66;
-  }
-  .counter i:before {
-    content: '';
-    display: block;
-    background: white;
-    height: 100%;
-    width: var(--part, 33.33%);
+    width: 12.4vw;
+    right: 4vw;
+    bottom: 8%;
+    filter: drop-shadow(0 3px 5px #0005);
   }
   small {
-    font-size: 0.75rem;
-    letter-spacing: 0.04em;
+    position: absolute;
+    bottom: 1.1rem;
+    right: var(--gutter);
+    font: 600 0.75rem var(--mono);
     text-transform: uppercase;
-    background: #151613bf;
-    padding: 0.3rem 0.4rem;
-    margin-left: 0.35rem;
+    color: var(--paper);
+    background: #10100fad;
+    padding: 0.25rem 0.45rem;
+    letter-spacing: 0.045em;
   }
-  .controls button {
-    border: 1px solid #ffffffb0;
-    background: #15161370;
-    width: 46px;
-    height: 46px;
-    display: grid;
-    place-items: center;
-  }
-  .controls button:first-of-type {
-    margin-left: auto;
-  }
-  .controls button:hover {
-    background: var(--paper);
+  .ribbon {
     color: var(--ink);
-  }
-  .band {
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-    padding-block: 1.5vw;
+    background: var(--sage);
     border-bottom: var(--rule);
+    padding: 5px 0;
   }
-  .band span {
+  .ribbon > div {
     display: flex;
     align-items: center;
     justify-content: space-around;
-    flex: 1 auto;
-    text-transform: uppercase;
-    font: 400 2vw/1.1 var(--display);
-    letter-spacing: 0.015em;
+    gap: 1.75vw;
+    padding: 1.18vw 1.8vw;
+    border-block: 1px dashed #17171480;
   }
-  .band span:before,
-  .band:after {
+  .ribbon span {
+    font: 400 1.88vw/1.1 var(--display);
+    display: contents;
+    text-transform: uppercase;
+    white-space: nowrap;
+    letter-spacing: 0.005em;
+  }
+  .ribbon span:before,
+  .ribbon > div:after {
     content: '';
-    background: var(--ink);
-    mask: url(/weave.svg) center/contain no-repeat;
     width: 2vw;
     height: 2vw;
+    background: currentColor;
+    mask: url(/weave.svg) center/contain no-repeat;
   }
-  .band:after {
-    margin-right: 3vw;
+  .ribbon span:nth-child(even):before,
+  .ribbon > div:after {
+    mask: none;
+    clip-path: polygon(
+      50% 0,
+      62% 34%,
+      100% 37%,
+      71% 60%,
+      81% 98%,
+      50% 77%,
+      19% 98%,
+      30% 60%,
+      0 37%,
+      37% 34%
+    );
   }
-  @media (min-width: 110rem) {
-    .campaign {
-      min-height: 49vw;
+  @media (min-width: 46.01rem) and (max-width: 65rem) {
+    .hero {
+      padding-block: 3rem 2.5rem;
+    }
+    picture img {
+      object-position: 44% 35%;
+    }
+    h1 {
+      margin-block: 1.65rem;
+    }
+    .lead {
+      margin-bottom: 1.5rem;
+    }
+    .address {
+      margin-top: 1.3rem;
+    }
+    .stamp {
+      width: 14vw;
+      right: 2.4vw;
     }
   }
-  @media (--tablet) {
-    .intro {
-      padding-block: 4.5vw;
-    }
-    .intro :global(.btn) {
-      padding-inline: 0.9rem;
-    }
-    .intro :global(.actions) {
-      gap: 0.5rem;
+  @media (min-width: 50.01rem) and (max-width: 63rem) {
+    .place {
+      font-size: 0.8rem;
     }
     .lead {
       font-size: 1rem;
     }
-    small {
-      margin-left: 0;
-    }
-    .stamp {
-      width: 25%;
+    .copy :global(.actions .btn) {
+      font-size: 0.8rem;
+      padding-inline: 0.8rem;
     }
   }
-  @media (--mobile) {
-    .hero {
-      grid-template-columns: 100%;
+  @media (min-width: 46.01rem) and (max-width: 50rem) {
+    .copy :global(.actions) {
+      display: none;
     }
-    .intro {
-      overflow: clip;
-      padding: 2.2rem var(--gutter) 1.8rem;
+    .place {
+      gap: 0.6rem;
+      font-size: 0.775rem;
+    }
+    .place :global(svg) {
+      width: 76px;
+    }
+    .hero {
+      padding-block: 3.6rem;
+    }
+    .lead {
+      font-size: 1rem;
+    }
+  }
+  @media (max-width: 46rem) {
+    .hero {
+      padding-top: min(72vw, 27rem);
+      padding-bottom: 2rem;
+    }
+    picture {
+      height: min(101vw, 37rem);
+      mask-image: linear-gradient(black 58%, transparent 100%);
+    }
+    picture img {
+      object-position: 50% 38%;
+    }
+    .stamp {
+      width: clamp(5rem, 24vw, 8.2rem);
+      right: 5%;
+      bottom: auto;
+      top: min(63vw, 23rem);
     }
     h1 {
-      font-size: 18.75vw;
-      margin: 1.3rem 0 1rem;
+      font-size: 19vw;
+      line-height: 1.02;
+      margin: 0 0 1.2rem;
+      text-shadow: 0 3px 12px #0003;
     }
-    .intro :global(.actions) {
+    h1 span {
+      transform: scaleX(0.83);
+    }
+    .place {
       display: none;
     }
     .lead {
-      font-size: clamp(1rem, 3.6vw, 1.35rem);
-      margin-bottom: 1.2rem;
+      font-size: clamp(1rem, 3.7vw, 1.25rem);
+      margin: 0;
     }
     .address {
-      margin: 0;
-      font-size: 0.9rem;
-    }
-    .campaign {
-      min-height: 97vw;
-      max-height: none;
-    }
-    .stamp {
-      width: 23%;
-      top: 4%;
-      right: 4%;
-    }
-    .controls {
-      gap: 0.4rem;
-    }
-    .counter {
-      gap: 0.5rem;
-      font-size: 0.8rem;
-    }
-    .counter i {
-      width: 10vw;
+      margin-top: 1.2rem;
+      font-size: 0.92rem;
     }
     small {
+      bottom: auto;
+      top: 0.7rem;
+      right: auto;
+      left: var(--gutter);
       font-size: 0.75rem;
-      letter-spacing: 0;
-      text-transform: none;
     }
-    .band {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      row-gap: 1rem;
-      padding: 1.35rem var(--gutter);
-    }
-    .band span {
-      justify-content: flex-start;
-      gap: 0.6rem;
-      font-size: clamp(0.95rem, 4.2vw, 1.5rem);
-    }
-    .band span:before {
-      width: 1em;
-      height: 1em;
-    }
-    .band:after {
+    .copy :global(.actions) {
       display: none;
     }
-    .band span:nth-child(even) {
-      padding-left: 2vw;
+    .ribbon > div {
+      padding: 1rem 3vw;
+      gap: 1.1vw;
+    }
+    .ribbon span {
+      font-size: 3.53vw;
+    }
+    .ribbon span:nth-child(n + 4) {
+      display: none;
+    }
+    .ribbon span:before,
+    .ribbon > div:after {
+      flex-shrink: 0;
+      width: 3.5vw;
+      height: 3.5vw;
     }
   }
   @media (--compact) {
-    .intro {
-      padding-block: 1.6rem;
-    }
     .address {
-      font-size: 0.8rem;
-    }
-    .lead {
-      font-size: 1rem;
-    }
-    .controls {
-      left: 3%;
-      right: 3%;
+      font-size: 0.825rem;
     }
   }
 </style>

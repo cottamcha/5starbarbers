@@ -1,0 +1,139 @@
+---
+import Plate from './Plate.astro';
+import { shop } from '../data/shop';
+interface Props {
+  preview?: boolean;
+}
+const { preview = false } = Astro.props;
+const Heading = preview ? 'h2' : 'h1';
+---
+
+<section class:list={['story dark pad block', { preview }]}>
+  <div class="collage">
+    <div class="main">
+      <Plate
+        id={preview ? 'craft' : 'chair'}
+        eager={!preview}
+        caption={preview ? 'Scissor work' : 'The chair'}
+      />
+    </div>
+    <div class="inset">
+      <Plate id="tea" eager={!preview} />
+      <span class="tape"></span>
+    </div>
+  </div>
+  <div class="copy">
+    <div class="folio">{preview ? '02 / ' : ''}Our story</div>
+    <Heading>
+      Kurdish roots.
+      <br />
+      <span>Preston home.</span>
+    </Heading>
+    <p class="lead">
+      We’re an independent Kurdish-owned barbershop at {shop.street}. Whether you’re here for the
+      first time or back for your usual, pull up a chair and tell us what you’ve got in mind.
+    </p>
+    {preview ? (
+      <a class="textlink" href="/our-story/">
+        Inside Five Stars
+      </a>
+    ) : (
+      <p>
+        For us, Kurdish hospitality means making room for a conversation. Some days it’s all about the
+        cut. Other days it’s a catch-up with a neighbour from {shop.district}.
+      </p>
+    )}
+  </div>
+</section>
+<style>
+  .story {
+    position: relative;
+    display: grid;
+    grid-template-columns: 48% 52%;
+    align-items: center;
+    padding-block: 8.2vw 10vw;
+  }
+  .story:after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 1.5rem;
+    background: url(/trim.svg) center repeat-x;
+  }
+  .collage {
+    position: relative;
+    width: 82%;
+    margin-left: 3%;
+  }
+  .main {
+    transform: rotate(-3deg);
+  }
+  .main :global(figure) {
+    aspect-ratio: 1/1.04;
+  }
+  .inset {
+    width: 49%;
+    position: absolute;
+    right: -9%;
+    bottom: -10%;
+    transform: rotate(8deg);
+    border: 0.58vw solid var(--paper);
+    box-shadow: 0 3px 12px #0004;
+  }
+  .copy {
+    position: relative;
+  }
+  h1,
+  h2 {
+    font-size: 7.65vw;
+    line-height: 1.015;
+    margin-left: -5vw;
+    white-space: nowrap;
+    letter-spacing: -0.025em;
+    mask: url(/ink.png) 0 0/300px;
+  }
+  h1 span,
+  h2 span {
+    color: var(--sage);
+  }
+  p {
+    max-width: 38ch;
+    margin-top: 1.9rem;
+  }
+  @media (--mobile) {
+    .story {
+      display: flex;
+      flex-direction: column;
+      padding-block: 3.5rem 5rem;
+      align-items: stretch;
+    }
+    .collage {
+      width: 72%;
+      margin-left: 0;
+      align-self: center;
+      order: 2;
+      margin-block: 2.6rem 1rem;
+    }
+    .main :global(figure) {
+      aspect-ratio: 1.2;
+    }
+    .main :global(.demo) {
+      top: 0.6rem;
+      bottom: auto;
+    }
+    .inset {
+      border: 5px solid var(--paper);
+    }
+    h1,
+    h2 {
+      margin: 0;
+      font-size: 13vw;
+    }
+    p {
+      margin-top: 1.2rem;
+      max-width: 100%;
+    }
+  }
+</style>

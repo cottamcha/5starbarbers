@@ -10,6 +10,8 @@ export const shop = {
   timezone: 'Europe/London',
   social: [] as { label: string; url: string }[],
 };
+// Leave these empty until confirmed by the owner.
+export const visitDetails = { parking: '', access: '', shopfront: '' };
 export const address = [shop.street, shop.district, shop.city, shop.postcode].join(', ');
 export const directions =
   'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(address + ', UK');

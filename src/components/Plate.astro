@@ -1,0 +1,28 @@
+---
+import { scenes, imagePath, demonstration } from '../data/photos';
+interface Props {
+  id: string;
+  sizes?: string;
+  eager?: boolean;
+  caption?: string;
+}
+const { id, sizes = '(max-width: 800px) 90vw, 40vw', eager = false, caption = '' } = Astro.props;
+const wide = ['hero', 'craft'].includes(id);
+---
+
+<figure class="photo">
+  <img
+    src={imagePath(id)}
+    srcset={wide ? imagePath(id + '-sm') + ' 640w, ' + imagePath(id) + ' 1200w' : undefined}
+    sizes={sizes}
+    width={wide ? 1200 : 619}
+    height={wide ? 1200 : 619}
+    alt={scenes[id]}
+    loading={eager ? 'eager' : 'lazy'}
+  />
+  {(demonstration || caption) && (
+    <figcaption class="demo">
+      {[caption, demonstration ? 'Demo image' : ''].filter(Boolean).join(' / ')}
+    </figcaption>
+  )}
+</figure>

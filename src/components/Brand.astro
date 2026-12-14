@@ -1,13 +1,9 @@
+---
+import Stars from './Stars.astro';
+---
+
 <a class="brand" href="/">
-  <svg viewBox="0 0 130 20" aria-hidden="true">
-    {[0, 1, 2, 3, 4].map((i) => (
-      <path
-        fill="currentColor"
-        transform={'translate(' + (i * 27 + 1) + ' 0)'}
-        d="M10 0 13 6.5 20 7.5 15 12.5 16 20 10 16.5 4 20 5 12.5 0 7.5 7 6.5Z"
-      />
-    ))}
-  </svg>
+  <Stars />
   <b>FIVE STARS</b> <span>HAIR MASTERS</span>
   <span class="sr"> home</span>
 </a>
@@ -22,7 +18,8 @@
     line-height: 1;
     color: inherit;
   }
-  svg {
+  .brand :global(svg) {
+    height: auto;
     width: 3.4em;
     margin-bottom: 0.13em;
   }

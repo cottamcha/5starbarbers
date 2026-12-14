@@ -1,8 +1,10 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { shop, team } from '../data/shop';
-import { demonstration, slides } from '../data/photos';
+import Story from '../components/Story.astro';
+import Plate from '../components/Plate.astro';
 import Closing from '../components/Closing.astro';
+import Reviews from '../components/Reviews.astro';
+import { shop, team } from '../data/shop';
 const barbers = team.filter((b) => b.approved);
 ---
 
@@ -10,55 +12,32 @@ const barbers = team.filter((b) => b.approved);
   title={'Our Story | Independent Kurdish Barbers in Preston | ' + shop.short}
   description="Meet Five Stars Hair Masters, an independent Kurdish-owned barbershop serving regulars and new faces on Blackpool Road in Preston."
 >
-  <section class="intro">
-    <div class="pad block">
-      <div class="kicker label">Our story</div>
-      <h1>
-        Kurdish roots.
-        <br />
-        Preston home<em>.</em>
-      </h1>
-      <p class="lead">
-        {shop.name} is an independent Kurdish-owned barbershop in {shop.district}. You’ll find us at{' '}
-        {shop.street}.
-      </p>
-    </div>
-    <figure class="photo">
-      <img
-        src="/photos/craft.webp"
-        srcset="/photos/craft-sm.webp 640w, /photos/craft.webp 1200w"
-        sizes="(max-width:800px) 100vw, 49vw"
-        alt={slides[1].alt}
-      />
-      {demonstration && <figcaption class="demo">Demonstration image</figcaption>}
-    </figure>
-  </section>
-  <section class="pad block split dark">
+  <Story />
+  <section class="pad block details">
     <h2>
-      The little
+      The details
       <br />
-      details<em>.</em>
+      <span class="stroke">matter.</span>
     </h2>
-    <div>
+    <div class="craft">
+      <Plate id="craft" caption="Scissor work" />
+    </div>
+    <div class="words">
       <p class="lead">
         How high to take the fade. Where your hair kicks out at the back. How much to leave on top so
         it sits right in the morning.
       </p>
       <p>
-        Those are the things we like to talk through while you’re in the chair. When a regular asks
-        for “the usual”, it’s those details that make the cut theirs.
-      </p>
-      <p>
-        First time in? Show us a picture, tell us what didn’t work last time or just ask what we’d
-        suggest. You’re as welcome as the familiar face next to you.
+        Those are the things we like to talk through before the first cut. A photo helps, especially
+        if you’ve had something you liked before. If you’re unsure, we’ll work it out together.
       </p>
       <a class="textlink" href="/lookbook/">
-        Browse the lookbook
+        Browse cuts
       </a>
     </div>
   </section>
   {barbers.length > 0 && (
-    <section class="pad block">
+    <section class="pad block sage">
       <h2>
         Our barbers<em>.</em>
       </h2>
@@ -73,29 +52,22 @@ const barbers = team.filter((b) => b.approved);
       ))}
     </section>
   )}
+  <Reviews />
   <Closing />
 </Layout>
 <style>
-  .intro {
+  .details {
     display: grid;
-    grid-template-columns: 53% 47%;
+    grid-template-columns: 1fr 1.1fr 1.1fr;
+    gap: 3vw;
+    align-items: center;
   }
-  h1 {
-    font-size: 6.52vw;
+  .details h2 {
+    align-self: start;
+    font-size: 5.95vw;
   }
-  .intro p {
-    max-width: 36ch;
-    margin-top: 2rem;
-  }
-  .photo img {
-    position: absolute;
-    inset: 0;
-  }
-  .dark a {
-    border-color: var(--sage);
-  }
-  .dark a:hover {
-    color: var(--sage);
+  .words {
+    padding-top: 4vw;
   }
   article {
     margin-top: 2rem;
@@ -103,14 +75,20 @@ const barbers = team.filter((b) => b.approved);
     border-top: var(--rule);
   }
   @media (--mobile) {
-    .intro {
-      grid-template-columns: 100%;
+    .details {
+      grid-template-columns: 54% 42%;
+      gap: 4vw;
+      align-items: center;
     }
-    h1 {
-      font-size: 13vw;
+    .words {
+      grid-column: 1/-1;
+      padding: 0;
     }
-    .photo {
-      aspect-ratio: 1.15;
+    .details h2 {
+      font-size: 10vw;
+    }
+    .craft {
+      transform: rotate(3deg);
     }
   }
 </style>

@@ -14,10 +14,10 @@ import { demonstration } from '../data/photos';
   <section class="pad block">
     <div class="heading">
       <h1>
-        The lookbook<em>.</em>
+        <span class="stroke">The</span> lookbook<em>.</em>
       </h1>
       <div>
-        <p class="lead">Find a style to show your barber.</p>
+        <p class="lead">Pick a style to save a Cut Card.</p>
         {demonstration && (
           <p class="note">
             AI-generated references for inspiration. These images do not show cuts by our barbers.
@@ -31,6 +31,9 @@ import { demonstration } from '../data/photos';
   <Closing />
 </Layout>
 <style>
+  .block {
+    padding-top: clamp(2.3rem, 4.5vw, 7rem);
+  }
   .heading {
     display: flex;
     align-items: end;
@@ -48,6 +51,9 @@ import { demonstration } from '../data/photos';
   @media (--mobile) {
     h1 {
       font-size: 13vw;
+    }
+    .block {
+      padding-top: clamp(2.3rem, 4.5vw, 7rem);
     }
     .heading {
       gap: 1rem;

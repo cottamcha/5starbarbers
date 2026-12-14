@@ -3,51 +3,14 @@ import Layout from '../layouts/Layout.astro';
 import ServiceMenu from '../components/ServiceMenu.astro';
 import Closing from '../components/Closing.astro';
 import FinderCTA from '../components/FinderCTA.astro';
-import Seal from '../components/Seal.astro';
-import { call, shop } from '../data/shop';
+import { shop } from '../data/shop';
 ---
 
 <Layout
   title={'Haircuts, Skin Fades & Prices in Preston | ' + shop.short}
-  description="See the Five Stars service menu for men’s haircuts, skin fades in Preston, beard trims, head shaves and children’s cuts. Walk in on Blackpool Road."
+  description="Explore our barber’s menu for men’s haircuts, skin fades in Preston, beard trims, head shaves and children’s cuts. Walk in on Blackpool Road."
 >
-  <section class="pad block split">
-    <div>
-      <div class="kicker label">The shop menu</div>
-      <h1>
-        Services
-        <br />& prices<em>.</em>
-      </h1>
-      <p>Walk in for a cut. For a price before you set off, call the shop.</p>
-      <a href={call} class="textlink">
-        {shop.phone}
-      </a>
-      <div class="seal">
-        <Seal />
-      </div>
-    </div>
-    <ServiceMenu />
-  </section>
+  <ServiceMenu />
   <FinderCTA />
   <Closing />
 </Layout>
-<style>
-  h1 {
-    font-size: clamp(3.7rem, 8vw, 12rem);
-  }
-  p {
-    max-width: 32ch;
-  }
-  .seal {
-    width: clamp(8rem, 12vw, 13rem);
-    margin-top: 2.5rem;
-  }
-  @media (--mobile) {
-    .seal {
-      display: none;
-    }
-    h1 {
-      font-size: 14vw;
-    }
-  }
-</style>

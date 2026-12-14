@@ -1,12 +1,13 @@
 ---
 interface Props {
   table?: boolean;
+  sign?: boolean;
 }
 import { weekly, weekdays } from '../data/shop';
-const { table } = Astro.props;
+const { table, sign } = Astro.props;
 ---
 
-<div class="status label" data-status>
+<div class:list={['status label', { sign }]} data-status>
   <a href="/visit-us/#hours">Opening hours</a>
 </div>
 {table && (
@@ -34,7 +35,9 @@ const { table } = Astro.props;
       const strong = document.createElement('strong');
       strong.textContent = open ? 'Open now' : 'Closed';
       const link = el.querySelector('a')!;
-      link.replaceChildren(strong, document.createTextNode(note));
+      const detail = document.createElement('span');
+      detail.textContent = note;
+      link.replaceChildren(strong, detail);
     });
     document.querySelectorAll<HTMLTableRowElement>('#hours tr').forEach((row, i) => {
       const d = week[i];
@@ -89,6 +92,47 @@ const { table } = Astro.props;
   .status[data-open='true'] :global(strong):before {
     background: #357338;
   }
+  .sign {
+    background: var(--red);
+    color: white;
+    width: fit-content;
+    transform: rotate(-3deg);
+    padding: 0.42rem;
+    box-shadow: 3px 4px 0 var(--ink);
+    margin: 1rem 0.4rem 2.8rem;
+  }
+  .sign[data-open='true'] {
+    background: var(--sage);
+    color: var(--ink);
+  }
+  .sign a {
+    display: grid;
+    text-align: center;
+    gap: 0.25rem;
+    border: 2px solid;
+    padding: 0.85rem 1.5rem;
+    text-decoration: none;
+  }
+  .sign :global(strong) {
+    font: 400 clamp(2.5rem, 3.9vw, 5rem)/1 var(--display);
+    justify-content: center;
+    letter-spacing: 0;
+  }
+  .sign :global(strong):before,
+  .sign :global(strong):after {
+    content: '★';
+    width: auto;
+    height: auto;
+    font-size: 0.38em;
+    opacity: 1;
+    background: none;
+  }
+  .sign[data-open='true'] :global(strong):before {
+    background: none;
+  }
+  .sign :global(span) {
+    font: 700 0.86rem var(--mono);
+  }
   table {
     width: 100%;
     border-collapse: collapse;
@@ -130,6 +174,47 @@ const { table } = Astro.props;
     }
   }
   @media (max-width: 28rem) {
+    .sign {
+      background: var(--red);
+      color: white;
+      width: fit-content;
+      transform: rotate(-3deg);
+      padding: 0.42rem;
+      box-shadow: 3px 4px 0 var(--ink);
+      margin: 1rem 0.4rem 2.8rem;
+    }
+    .sign[data-open='true'] {
+      background: var(--sage);
+      color: var(--ink);
+    }
+    .sign a {
+      display: grid;
+      text-align: center;
+      gap: 0.25rem;
+      border: 2px solid;
+      padding: 0.85rem 1.5rem;
+      text-decoration: none;
+    }
+    .sign :global(strong) {
+      font: 400 clamp(2.5rem, 3.9vw, 5rem)/1 var(--display);
+      justify-content: center;
+      letter-spacing: 0;
+    }
+    .sign :global(strong):before,
+    .sign :global(strong):after {
+      content: '★';
+      width: auto;
+      height: auto;
+      font-size: 0.38em;
+      opacity: 1;
+      background: none;
+    }
+    .sign[data-open='true'] :global(strong):before {
+      background: none;
+    }
+    .sign :global(span) {
+      font: 700 0.86rem var(--mono);
+    }
     table {
       font-size: 0.9rem;
     }

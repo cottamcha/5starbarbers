@@ -1,24 +1,145 @@
 ---
 import Icon from './Icon.astro';
+import { steps } from '../data/finder';
+import { imagePath, demonstration } from '../data/photos';
+interface Props {
+  preview?: boolean;
+}
+const { preview = false } = Astro.props;
+const length = steps[0];
 ---
 
-<section class="pad block dark split">
-  <h2>
-    Find your cut<em>.</em>
-  </h2>
+<section class:list={['lab pad dark', { preview }]}>
   <div>
-    <p class="lead">Pick your length, texture and finish. Get a Cut Card to show your barber.</p>
-    <a class="btn outline" href="/cut-finder/">
-      <Icon name="scissors" />
-      Try Cut Finder
-    </a>
+    <div class="folio">{preview ? '04 / ' : ''}Cut Finder</div>
+    <h2>
+      Style <span class="stroke">Lab</span>
+      <em>.</em>
+    </h2>
+    <p>Five choices, one cut. Get a personalised Cut Card to save and show your barber.</p>
+    {!preview && (
+      <a class="btn outline" href="/cut-finder/">
+        <Icon name="scissors" />
+        Find your cut
+      </a>
+    )}
   </div>
+  {preview ? (
+    <div class="start">
+      <h3>How long is your hair now?</h3>
+      <div class="choices">
+        {length.choices.map(([name], i) => (
+          <a href={'/cut-finder/?length=' + i} aria-label={name + ', continue in Cut Finder'}>
+            <img src={imagePath(length.images[i])} alt="" loading="lazy" width="617" height="617" />
+            <span>{name}</span>
+          </a>
+        ))}
+      </div>
+      <div class="foot">
+        <span class="meta">Step 1 of 5</span>
+        {demonstration && <span class="note">Demo images</span>}
+      </div>
+    </div>
+  ) : (
+    <div class="examples">
+      {length.images.slice(0, 3).map((id) => (
+        <img src={imagePath(id)} alt="" width="617" height="617" loading="lazy" />
+      ))}
+      {demonstration && <span class="demo">Demo images</span>}
+    </div>
+  )}
 </section>
 <style>
-  section {
+  .lab {
+    padding-block: clamp(3rem, 5.4vw, 7rem);
+    display: grid;
+    grid-template-columns: 39% 55%;
     align-items: center;
+    gap: 6%;
   }
-  a {
-    margin-top: 1.3rem;
+  h2 {
+    font-size: 8.4vw;
+    white-space: nowrap;
+  }
+  p {
+    max-width: 34ch;
+  }
+  .btn {
+    margin-top: 1.4rem;
+  }
+  .choices {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.7rem;
+    margin-top: 1.6rem;
+  }
+  .choices a {
+    background: var(--paper);
+    color: var(--ink);
+    transition: transform 0.2s;
+  }
+  .choices a:hover {
+    transform: translateY(-0.4rem);
+    background: var(--sage);
+  }
+  .choices img {
+    aspect-ratio: 0.85;
+  }
+  .choices span {
+    font-weight: 800;
+    font-size: clamp(0.875rem, 1.1vw, 1.4rem);
+    padding: 0.8rem 0.25rem;
+    display: block;
+    text-align: center;
+  }
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 1rem;
+    color: var(--sage);
+  }
+  .examples {
+    display: flex;
+    position: relative;
+    gap: 0.5rem;
+    padding: 1vw;
+    background: var(--paper);
+    transform: rotate(3deg);
+  }
+  .examples img {
+    width: calc((100% - 1rem) / 3);
+    aspect-ratio: 0.95;
+    min-width: 0;
+  }
+  @media (--mobile) {
+    .lab {
+      display: block;
+    }
+    h2 {
+      font-size: 14vw;
+    }
+    .start,
+    .examples {
+      margin-top: 2rem;
+    }
+    .choices {
+      gap: 0.4rem;
+    }
+    .examples {
+      padding: 0.5rem;
+    }
+    .choices img {
+      aspect-ratio: 0.87;
+    }
+  }
+  @media (max-width: 36rem) {
+    .choices {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.8rem;
+    }
+    .choices img {
+      aspect-ratio: 1.25;
+      object-position: 50% 15%;
+    }
   }
 </style>

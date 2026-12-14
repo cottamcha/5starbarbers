@@ -1,0 +1,42 @@
+---
+import { reviews } from '../data/shop';
+const approved = reviews.filter((r) => r.verified && r.quote && r.author && r.source);
+---
+
+{approved.length > 0 && (
+  <section class="pad block">
+    <h2 class="folio">From the chair</h2>
+    {approved.map((r) => (
+      <figure>
+        <blockquote>{r.quote}</blockquote>
+        <figcaption>
+          {r.author} ·{' '}
+          <a class="textlink" href={r.source}>
+            Read original review
+          </a>
+        </figcaption>
+      </figure>
+    ))}
+  </section>
+)}
+<style>
+  figure {
+    position: relative;
+    padding: 2rem 0 2rem 12vw;
+    border-top: var(--rule);
+  }
+  figure:before {
+    content: '“';
+    position: absolute;
+    top: 1rem;
+    left: 0;
+    font: 14vw/1 Georgia;
+    color: var(--red);
+  }
+  blockquote {
+    font-size: clamp(1.5rem, 3.2vw, 4rem);
+    font-weight: 650;
+    letter-spacing: -0.025em;
+    max-width: 38ch;
+  }
+</style>

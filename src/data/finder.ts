@@ -2,7 +2,7 @@ export const steps = [
   {
     label: 'Length',
     title: 'Current length',
-    image: 'crop',
+    images: ['high', 'crop', 'classic', 'flow'],
     choices: [
       ['Very short', 'Buzzed or close to the scalp'],
       ['Short', 'A little length to work with on top'],
@@ -13,7 +13,7 @@ export const steps = [
   {
     label: 'Texture',
     title: 'Natural texture',
-    image: 'taper',
+    images: ['classic', 'flow', 'taper', 'mid'],
     choices: [
       ['Straight', 'Sits flat or falls straight'],
       ['Wavy', 'Loose bends and waves'],
@@ -24,7 +24,7 @@ export const steps = [
   {
     label: 'Sides',
     title: 'Fade height',
-    image: 'mid',
+    images: ['low', 'mid', 'high', 'taper', 'classic'],
     choices: [
       ['Low fade', 'A close blend just above the ears'],
       ['Mid fade', 'A blend halfway up the sides'],
@@ -36,7 +36,7 @@ export const steps = [
   {
     label: 'Upkeep',
     title: 'Daily styling',
-    image: 'classic',
+    images: ['high', 'crop', 'classic'],
     choices: [
       ['Low', 'Wash and go'],
       ['Medium', 'A few minutes and a little product'],
@@ -46,7 +46,7 @@ export const steps = [
   {
     label: 'Beard',
     title: 'Beard styling',
-    image: 'beard',
+    images: ['beard', 'taper'],
     choices: [
       ['Include beard', 'Shape the beard to suit the cut'],
       ['Hair only', 'Leave the beard out'],
@@ -78,10 +78,25 @@ export const tops: Top[] = [
     textures: [2, 3],
   },
   {
+    name: 'Short fringe',
+    image: 'low',
+    ask: 'Cut a soft fringe that falls forward without styling.',
+    lengths: [1],
+    textures: [0, 1],
+    styling: [0],
+  },
+  {
     name: 'Textured crop',
     image: 'crop',
     ask: 'Keep the fringe short and add movement through the top.',
     lengths: [1],
+  },
+  {
+    name: 'Rounded coils',
+    image: 'mid',
+    ask: 'Keep the coils full at the crown and round off the outline.',
+    lengths: [2, 3],
+    textures: [3],
   },
   {
     name: 'Shaped curls',
@@ -89,6 +104,14 @@ export const tops: Top[] = [
     ask: 'Keep length through the crown and shape the curls without flattening them.',
     lengths: [2, 3],
     textures: [2, 3],
+  },
+  {
+    name: 'Brush back',
+    image: 'classic',
+    ask: 'Leave the front long and shape the crown so the top brushes back.',
+    lengths: [2, 3],
+    textures: [0, 1],
+    styling: [2],
   },
   {
     name: 'Side part',

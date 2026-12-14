@@ -1,87 +1,97 @@
 ---
 import { steps } from '../data/finder';
-import { demonstration, imagePath, photos } from '../data/photos';
+import { imagePath, demonstration } from '../data/photos';
 import { disclaimer } from '../lib/card';
+import CardActions from './CardActions.astro';
 import Icon from './Icon.astro';
+import Stars from './Stars.astro';
 ---
 
-<section class="finder pad" aria-labelledby="finder-heading">
-  <div class="topline">
-    <h1 id="finder-heading" tabindex="-1">
-      Cut Finder<em>.</em>
-    </h1>
-    <p>Five choices. A personal Cut Card to save and show your barber.</p>
+<section class="lab pad" aria-labelledby="lab-heading">
+  <div class="intro">
+    <div>
+      <div class="folio">Five Stars / Cut Finder</div>
+      <h1 id="lab-heading">
+        Style Lab<em>.</em>
+      </h1>
+    </div>
+    <p class="lead">
+      Build a personal Cut Card <br />
+      to show your barber.
+    </p>
   </div>
   <noscript>
     Switch on JavaScript for Cut Finder or{' '}
-    <a class="textlink" href="/lookbook/">
+    <a href="/lookbook/" class="textlink">
       browse the lookbook
     </a>
     .
   </noscript>
-  <form>
-    <figure class="photo">
-      <img src={imagePath(steps[0].image)} alt={photos.find((p) => p.id === steps[0].image)?.alt} />
-      {demonstration && <figcaption class="demo">Demo reference</figcaption>}
-    </figure>
-    <div class="panel">
-      <div class="progress" aria-hidden="true">
-        {steps.map((_, i) => (
-          <span class:list={{ done: i === 0 }}></span>
-        ))}
-      </div>
-      {steps.map((s, i) => (
-        <fieldset hidden={i !== 0}>
-          <legend tabindex="-1">
-            <span class="label">
-              Step {i + 1} of {steps.length}
-            </span>
-            <span class="display">{s.title}</span>
-          </legend>
-          {s.choices.map(([label, hint], j) => (
+  <form autocomplete="off">
+    <div class="progress" role="group" aria-label="Cut Card choices">
+      {steps.map((step, i) => (
+        <button type="button" disabled>
+          <span class="meta">0{i + 1}</span>
+          <span>{step.label}</span>
+        </button>
+      ))}
+    </div>
+    {steps.map((step, i) => (
+      <fieldset hidden={i !== 0}>
+        <legend tabindex="-1">
+          <span class="display">{step.title}</span>
+          <span class="meta">
+            Step {i + 1} / {steps.length}
+          </span>
+        </legend>
+        <div class="options" style={'--count:' + step.choices.length}>
+          {step.choices.map(([name, hint], j) => (
             <label>
-              <input type="radio" name={s.label} value={j} />
-              <span>
-                <b>{label}</b>
-                <small>{hint}</small>
+              <input type="radio" name={step.label} value={j} />
+              <span class="frame">
+                <img
+                  alt=""
+                  src={imagePath(step.images[j])}
+                  width="617"
+                  height="617"
+                  loading={i ? 'lazy' : 'eager'}
+                />
+                <span class="tick">
+                  <Icon name="check" />
+                </span>
               </span>
+              <span class="name">{name}</span>
+              <span class="hint">{hint}</span>
             </label>
           ))}
-        </fieldset>
-      ))}
-      <div class="bottom">
-        <button class="btn outline" id="back" type="button" hidden>
-          Back
-        </button>
-        <button class="btn" id="next" type="submit" disabled>
-          Next
-        </button>
-      </div>
+        </div>
+      </fieldset>
+    ))}
+    <div class="bottom">
+      <button class="btn outline" id="back" type="button" hidden>
+        Back
+      </button>
+      {demonstration && <span class="note">AI demo images</span>}
+      <button class="btn red" id="next" type="submit" disabled>
+        Next
+      </button>
     </div>
   </form>
   <div class="result" hidden>
-    <div>
+    <div class="ticket">
+      <div class="meta">
+        <Stars /> Your Cut Card
+      </div>
+      <h2 tabindex="-1"></h2>
       <div id="refs"></div>
       <p class="note" id="ref-caption"></p>
     </div>
     <div class="details">
-      <div class="label kicker">Your Cut Card</div>
-      <h2 tabindex="-1"></h2>
       <dl></dl>
+      <h3>Tell your barber</h3>
       <p id="notes"></p>
       <p class="note">{disclaimer}</p>
-      <div class="actions">
-        <button class="btn red" id="save">
-          <Icon name="save" />
-          Save image
-        </button>
-        <button class="btn outline" id="copy">
-          <Icon name="copy" />
-          Copy details
-        </button>
-      </div>
-      <p role="status" class="note" id="feedback"></p>
-      <textarea hidden readonly aria-label="Cut Card details"></textarea>
+      <CardActions />
       <button class="textlink" id="edit">
         Edit choices
       </button>
@@ -93,43 +103,48 @@ import Icon from './Icon.astro';
 </section>
 <script>
   import { steps } from '../data/finder';
-  import { imagePath, photos, demonstration } from '../data/photos';
+  import { imagePath, demonstration } from '../data/photos';
   import { recommend, type Card } from '../lib/recommend';
-  import { drawCard, cardText } from '../lib/card';
-  const root = document.querySelector<HTMLElement>('.finder.pad')!;
+  import { attachExport } from '../lib/export';
+  const root = document.querySelector<HTMLElement>('.lab')!;
   const get = (selector: string) => root.querySelector<HTMLElement>(selector)!;
   const form = root.querySelector('form')!;
-  const result = get('.result');
   const fields = Array.from(root.querySelectorAll('fieldset'));
-  const button = root.querySelector<HTMLButtonElement>('#next')!;
-  const feedback = get('#feedback');
-  const manual = root.querySelector('textarea')!;
+  const progress = Array.from(root.querySelectorAll<HTMLButtonElement>('.progress button'));
+  const next = root.querySelector<HTMLButtonElement>('#next')!;
+  const result = get('.result');
   const answers: number[] = [];
   let current = 0,
     card: Card;
+  const clear = attachExport(root, () => card);
   function focusStep(target: HTMLElement) {
     target.focus({ preventScroll: true });
-    if (root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: 'start' });
+    if (
+      root.getBoundingClientRect().top < 0 ||
+      target.getBoundingClientRect().bottom > innerHeight - 90
+    )
+      root.scrollIntoView({ block: 'start' });
   }
-  function go(index: number) {
+  function go(index: number, focus = true) {
     result.hidden = true;
     form.hidden = false;
     current = index;
     fields.forEach((f, i) => (f.hidden = i !== index));
-    root
-      .querySelectorAll('.progress span')
-      .forEach((el, i) => el.classList.toggle('done', i <= index));
+    progress.forEach((btn, i) => {
+      btn.disabled = i > answers.length;
+      btn.setAttribute('aria-current', i === index ? 'step' : 'false');
+      btn.classList.toggle('done', answers[i] !== undefined);
+      btn.lastElementChild!.textContent = steps[i].choices[answers[i]]?.[0] ?? steps[i].label;
+    });
     get('#back').hidden = !index;
-    button.disabled = answers[index] === undefined;
-    button.textContent = index === steps.length - 1 ? 'Get Cut Card' : 'Next';
-    const image = form.querySelector('img')!;
-    image.src = imagePath(steps[index].image);
-    image.alt = photos.find((p) => p.id === steps[index].image)!.alt;
-    focusStep(fields[index].querySelector('legend')!);
+    next.disabled = answers[index] === undefined;
+    next.textContent = index === steps.length - 1 ? 'Get Cut Card' : 'Next';
+    if (focus) focusStep(fields[index].querySelector('legend')!);
   }
+  progress.forEach((btn, i) => (btn.onclick = () => go(i)));
   form.onchange = (e) => {
     answers[current] = Number((e.target as HTMLInputElement).value);
-    button.disabled = false;
+    go(current, false);
   };
   form.onsubmit = (e) => {
     e.preventDefault();
@@ -141,7 +156,10 @@ import Icon from './Icon.astro';
     card = recommend(answers);
     form.hidden = true;
     result.hidden = false;
-    get('h2').textContent = card.title;
+    const [cut, finish] = card.title.split(' / ');
+    const treatment = document.createElement('span');
+    treatment.textContent = finish;
+    get('h2').replaceChildren(cut, document.createTextNode(' / '), treatment);
     get('dl').replaceChildren(
       ...card.choices.flatMap(([key, val]) => {
         const dt = document.createElement('dt'),
@@ -154,187 +172,258 @@ import Icon from './Icon.astro';
     get('#notes').textContent = card.notes;
     get('#refs').replaceChildren(
       ...card.refs.map((p) => {
+        const a = document.createElement('a');
+        a.href = '/lookbook/#' + p.id;
         const img = new Image();
         img.alt = p.alt;
         img.src = imagePath(p.id);
-        return img;
+        a.append(img);
+        return a;
       }),
     );
     get('#ref-caption').textContent = card.caption + (demonstration ? ' / AI demo imagery' : '');
-    feedback.textContent = '';
-    manual.hidden = true;
+    clear();
+    history.replaceState(null, '', location.pathname + '#card-' + answers.join(''));
     focusStep(get('h2'));
   };
   get('#back').onclick = () => go(current - 1);
-  get('#edit').onclick = () => go(0);
+  get('#edit').onclick = () => {
+    history.replaceState(null, '', location.pathname);
+    go(0);
+  };
   get('#reset').onclick = () => {
+    history.replaceState(null, '', location.pathname);
     form.reset();
     answers.length = 0;
     go(0);
   };
-  get('#copy').onclick = async () => {
-    const text = cardText(card);
-    try {
-      await navigator.clipboard.writeText(text);
-      feedback.textContent = 'Cut Card copied.';
-    } catch {
-      feedback.textContent = 'Select and copy your details below.';
-      manual.hidden = false;
-      manual.value = text;
-      manual.focus();
-      manual.select();
-    }
-  };
-  get('#save').onclick = async () => {
-    try {
-      const link = document.createElement('a');
-      link.download = 'Five-Stars-Cut-Card.png';
-      link.href = await drawCard(card);
-      document.body.append(link);
-      link.click();
-      link.remove();
-      feedback.textContent = 'Your Cut Card is ready. Check your downloads.';
-    } catch {
-      feedback.textContent = 'Image unavailable. Copy the details or take a screenshot instead.';
-    }
-  };
+  const length = new URLSearchParams(location.search).get('length');
+  const saved = location.hash.match(/^#card-([0-9]{5})$/)?.[1];
+  if (saved && steps.every((s, i) => Number(saved[i]) < s.choices.length)) {
+    fields.forEach((f, i) => {
+      const choice = Number(saved[i]);
+      answers.push(choice);
+      f.querySelectorAll('input')[choice].checked = true;
+    });
+    go(steps.length - 1, false);
+    form.requestSubmit();
+  } else if (length !== null && /^[0-3]$/.test(length)) {
+    answers.push(Number(length));
+    fields[0].querySelectorAll('input')[answers[0]].checked = true;
+    go(1, false);
+  } else go(0, false);
 </script>
 <style>
-  .finder.pad {
-    padding-block: clamp(2rem, 4vw, 5rem) var(--space);
+  .lab {
+    padding-block: clamp(2rem, 2.8vw, 5rem) var(--space);
   }
-  .finder [hidden] {
-    display: none;
-  }
-  .topline {
+  .intro,
+  .bottom,
+  .ticket .meta {
     display: flex;
-    align-items: end;
-    gap: 2.5rem;
-    margin-bottom: 2.25rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
   }
-  .topline p {
-    max-width: 31ch;
-    margin: 0;
+  .intro {
+    margin-bottom: 1.6rem;
+  }
+  .folio {
+    margin-bottom: 1rem;
   }
   h1 {
-    font-size: clamp(4rem, 7vw, 10rem);
-  }
-  form,
-  .result {
-    display: grid;
-    grid-template-columns: 1fr 1.2fr;
-    border: var(--rule);
-  }
-  .photo img {
-    position: absolute;
-    inset: 0;
-  }
-  .panel,
-  .details {
-    padding: clamp(1.5rem, 3vw, 4rem);
-    min-width: 0;
+    font-size: clamp(4rem, 7.5vw, 11rem);
   }
   .progress {
-    display: flex;
-    gap: 0.4rem;
-    margin-bottom: 1.65rem;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    border-block: var(--rule);
   }
-  .progress span {
-    width: 20%;
-    height: 5px;
-    background: #15161328;
+  .progress button {
+    padding: 0.96rem 0.35rem;
+    font-weight: 700;
+    display: flex;
+    gap: 0.65rem;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+  }
+  .progress button:disabled {
+    opacity: 1;
+    font-weight: 500;
   }
   .progress .done {
+    background: var(--sage);
+  }
+  .progress [aria-current='step'] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .progress button:hover:not(:disabled) {
     background: var(--red);
+    color: white;
   }
   fieldset,
   legend {
-    margin: 0;
     padding: 0;
-    border: 0;
-    min-width: 0;
+    margin: 0;
+    border: none;
     width: 100%;
+    min-width: 0;
   }
-  legend .display,
-  h2 {
-    font-size: clamp(2.25rem, 3.6vw, 5.5rem);
-    display: block;
-    margin: 0.45rem 0 1.5rem;
+  fieldset {
+    margin-top: 1.7rem;
+    animation: print-in 0.18s ease-out;
+  }
+  @keyframes print-in {
+    from {
+      transform: translateY(5px);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+  legend {
+    margin-bottom: 1.15rem;
+  }
+  legend .display {
+    font-size: clamp(2.15rem, 3.3vw, 5.5rem);
+  }
+  legend .meta {
+    float: right;
+    line-height: 2.5;
+  }
+  .options {
+    display: grid;
+    grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+    gap: 1.3vw;
   }
   label {
     cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 1.1rem;
-    padding: 1rem 0.8rem;
-    border-top: var(--rule);
+    border-bottom: 2px solid var(--ink);
+    position: relative;
+    padding-bottom: 1.1rem;
   }
-  label:last-child {
-    border-bottom: var(--rule);
+  .frame {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    background: var(--ink);
   }
-  label:hover {
-    background: #1516130a;
+  img {
+    aspect-ratio: 1.12;
+    object-position: center 20%;
+    max-height: 21vw;
+    transition: transform 0.22s;
   }
-  label:has(:checked) {
-    background: var(--sage);
+  label:hover img {
+    transform: scale(1.04);
   }
   input {
-    appearance: none;
-    width: 21px;
-    height: 21px;
-    border: 1.5px solid var(--ink);
-    flex-shrink: 0;
-    margin: 0;
-    border-radius: 50%;
+    position: absolute;
+    opacity: 0;
   }
-  input:checked {
-    background: var(--ink);
-    box-shadow: inset 0 0 0 4px var(--sage);
+  label:has(:focus-visible) {
+    outline: 3px solid #1961bd;
+    outline-offset: 4px;
   }
-  b {
-    font-size: 1.15rem;
+  .tick {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    background: var(--paper);
+    color: transparent;
+    border: 1px solid var(--ink);
   }
-  small {
+  input:checked + .frame:after {
+    position: absolute;
+    inset: 0;
+    content: '';
+    border: 5px solid var(--red);
+  }
+  input:checked + .frame .tick {
+    background: var(--red);
+    color: white;
+    border-color: var(--red);
+  }
+  label:has(:checked) {
+    border-color: var(--red);
+  }
+  label:has(:checked) .name {
+    color: var(--red);
+  }
+  .name {
     display: block;
-    font-size: 0.95rem;
-    margin-top: 0.22rem;
+    font: 400 clamp(1.5rem, 2.25vw, 4rem)/1.15 var(--display);
+    margin: 0.85rem 0 0.45rem;
+    text-transform: uppercase;
+  }
+  .hint {
+    font-size: clamp(1rem, 1.1vw, 1.3rem);
+    line-height: 1.35;
   }
   .bottom {
-    display: flex;
-    gap: 1rem;
-    margin-top: 1.6rem;
+    margin-top: 1.75rem;
   }
   #next {
     margin-left: auto;
-    min-width: 30%;
+    min-width: 12rem;
+  }
+  #next:disabled {
+    background: #605e57;
+    opacity: 1;
+    color: var(--paper);
+  }
+  .result {
+    display: grid;
+    grid-template-columns: 44% 1fr;
+    gap: 5vw;
+    border-top: var(--rule);
+    padding-top: 3rem;
+  }
+  .ticket {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 2.3vw;
+    align-self: start;
+    box-shadow: 7px 7px 0 var(--olive);
+  }
+  .ticket .meta {
+    color: var(--sage);
+  }
+  h2 {
+    font-size: clamp(3rem, 5vw, 7rem);
+    margin: 2rem 0;
+  }
+  h2 :global(span) {
+    color: var(--sage);
+    white-space: nowrap;
   }
   #refs {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.5rem;
+    display: flex;
+    gap: 0.6rem;
+  }
+  #refs :global(a) {
+    min-width: 0;
+    flex: 1;
   }
   #refs :global(img) {
-    aspect-ratio: 1;
-    object-position: center 23%;
-  }
-  #refs :global(img:first-child) {
-    grid-column: 1/-1;
-  }
-  #refs :global(img:nth-child(2):last-child) {
-    grid-column: 1/-1;
-    aspect-ratio: 1.6;
-  }
-  #refs:has(:nth-child(3)) :global(img:first-child) {
-    aspect-ratio: 1.24;
+    aspect-ratio: 0.8;
+    object-position: 50% 25%;
+    max-height: 28vw;
   }
   #ref-caption {
-    padding: 0.6rem 1rem;
+    margin-top: 1rem;
   }
   dl {
     display: grid;
     grid-template-columns: auto 1fr;
     border-bottom: var(--rule);
-    margin: 1.5rem 0;
+    margin-bottom: 1.8rem;
   }
   dl :global(*) {
     border-top: var(--rule);
@@ -344,60 +433,175 @@ import Icon from './Icon.astro';
     text-align: right;
     font-weight: 750;
   }
-  .actions {
-    margin-block: 1.5rem 1rem;
+  #notes {
+    margin-top: 0.8rem;
   }
   #edit {
     margin-right: 1rem;
   }
-  textarea {
-    width: 100%;
-    min-height: 11rem;
-    font: inherit;
-    margin-top: 0.5rem;
+  @media (min-width: 50.01rem) {
+    fieldset:nth-of-type(5) .options {
+      max-width: 58vw;
+    }
+    fieldset:nth-of-type(5) img {
+      object-position: 50% 32%;
+    }
   }
   @media (--mobile) {
-    .topline {
-      display: block;
-      margin-bottom: 1.5rem;
+    .intro {
+      margin-bottom: 1.15rem;
     }
-    .topline p {
-      margin-top: 0.8rem;
-      max-width: 42ch;
+    .intro p {
+      font-size: 1rem;
     }
-    h1 {
-      font-size: 14vw;
+    .folio {
+      font-size: 0.8rem;
     }
-    form,
+    .progress button {
+      font-size: 0.82rem;
+      flex-direction: column;
+      padding: 0.45rem 0.15rem;
+      gap: 0.25rem;
+    }
     .result {
       grid-template-columns: 100%;
+      gap: 2rem;
+      padding-top: 1.6rem;
     }
-    .photo {
-      display: none;
+    .ticket {
+      padding: 1.5rem;
     }
-    .panel,
-    .details {
-      padding: 1.2rem;
+    h2 {
+      font-size: 9vw;
+      margin-block: 1rem;
     }
-    label {
-      padding: 0.85rem 0.45rem;
-      gap: 0.75rem;
+    #refs :global(img) {
+      max-height: 60vw;
+    }
+    .options {
+      gap: 1rem;
+    }
+    .bottom {
+      gap: 0.6rem;
+    }
+    #next {
+      min-width: 7rem;
     }
     .bottom .btn {
-      padding-inline: 0.8rem;
+      padding: 0.8rem 1rem;
     }
-    #refs :global(img:first-child:not(:only-child)),
-    #refs :global(img:nth-child(2):last-child) {
-      grid-column: auto;
-      aspect-ratio: 1;
+    fieldset {
+      margin-top: 1.5rem;
     }
-    #refs:has(:nth-child(3)) {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+    legend {
+      margin-bottom: 1.1rem;
     }
-    #refs :global(img:only-child) {
-      max-height: 70vw;
+  }
+  @media (max-width: 42rem) {
+    .intro {
+      display: block;
+    }
+    .intro p {
+      margin-top: 0.7rem;
+    }
+    .intro p br {
+      display: none;
+    }
+    .progress button {
+      font-size: 0.75rem;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+    }
+    .progress .meta {
+      font-size: 0.75rem;
+    }
+    .lab {
+      padding-block: 1.2rem 2.5rem;
+    }
+    .folio {
+      margin-bottom: 0.6rem;
+    }
+    h1 {
+      font-size: 13vw;
+    }
+    legend .display {
+      font-size: 7.2vw;
+    }
+    legend .meta {
+      font-size: 0.75rem;
+      line-height: 2;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    label {
+      display: grid;
+      grid-template-columns: min(17.25vw, 86px) 1fr;
+      column-gap: 0.9rem;
+      align-items: center;
+      padding: 0.49rem 1.8rem 0.49rem 0;
+      border-bottom: var(--line);
+    }
+    label:first-child {
+      border-top: var(--line);
+    }
+    .frame {
+      position: static;
+      grid-row: 1/3;
+    }
+    img {
+      aspect-ratio: 1.05;
+      max-height: none;
+    }
+    label:hover img {
+      transform: none;
+    }
+    .name {
+      font-size: 1.3rem;
+      margin: 0 0 0.35rem;
+      align-self: end;
+    }
+    .hint {
+      font-size: 0.9rem;
+      align-self: start;
+    }
+    .tick {
+      top: calc(50% - 11px);
+      right: 3px;
+      width: 22px;
+      height: 22px;
+    }
+    input:checked + .frame:after {
+      border-width: 0 0 2px;
+    }
+    .bottom {
+      flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+    .bottom .note {
+      font-size: 0.75rem;
+    }
+    .bottom .btn {
+      padding: 0.65rem 0.75rem;
+    }
+    #next {
+      min-width: 5rem;
+    }
+  }
+  @media (--compact) {
+    .bottom .note {
+      width: 100%;
+      order: 3;
     }
     .textlink {
+      font-size: 0.75rem;
+    }
+    .ticket {
+      padding: 1rem;
+    }
+    .ticket .meta {
       font-size: 0.75rem;
     }
   }

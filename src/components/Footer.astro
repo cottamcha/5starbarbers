@@ -1,77 +1,175 @@
 ---
-import Brand from './Brand.astro';
-import { shop, pages, call, directions, address } from '../data/shop';
+import { shop, pages, call, directions, address, weekly, weekdays } from '../data/shop';
 import { demonstration } from '../data/photos';
+import Stars from './Stars.astro';
+const groups = weekly.reduce<{ days: string[]; time: string }[]>((rows, hours, i) => {
+  const time = hours?.join(' – ') ?? 'Closed';
+  const day = weekdays[i].slice(0, 3);
+  if (rows.at(-1)?.time === time) rows.at(-1)!.days.push(day);
+  else rows.push({ days: [day], time });
+  return rows;
+}, []);
 ---
 
-<footer class="pad">
-  <Brand />
-  <nav aria-label="Footer">
-    {pages.map(([label, path]) => (
-      <a href={path}>{label}</a>
-    ))}
-  </nav>
-  <div class="contact">
-    <a href={directions}>{address}</a>
-    <a href={call}>{shop.phone}</a>
-    {shop.social.map((s) => (
-      <a href={s.url}>{s.label}</a>
-    ))}
+<footer class="pad dark">
+  <div class="mast">
+    <Stars size={22} />
+    <span class="meta">Hair Masters &nbsp; / &nbsp; {shop.city}, UK</span>
   </div>
-  <div class="fine">
+  <a class="word" href="/" aria-label="Five Stars home">
+    Five Stars
+  </a>
+  <div class="info">
+    <div>
+      <h2 class="label">Visit the shop</h2>
+      <a href={directions}>{address}</a>
+      <a href={call}>{shop.phone}</a>
+      {shop.social.map((s) => (
+        <a href={s.url}>{s.label}</a>
+      ))}
+    </div>
+    <div>
+      <h2 class="label">Regular hours</h2>
+      {groups.map((g) => (
+        <div class="hours">
+          <span>
+            {g.days[0]}
+            {g.days.length > 1 ? ' – ' + g.days.at(-1) : ''}
+          </span>
+          <span>{g.time}</span>
+        </div>
+      ))}
+      <a class="note" href="/visit-us/#hours">
+        Check this week’s hours
+      </a>
+    </div>
+    <nav aria-label="Footer">
+      {pages.map(([label, path]) => (
+        <a href={path}>{label}</a>
+      ))}
+    </nav>
+  </div>
+  <div class="fine note">
     <span>© {shop.name}</span>
     {demonstration && (
-      <span>AI-generated demonstration imagery. No shop work or staff pictured.</span>
+      <span>AI-generated demonstration imagery. No shop work, premises or staff pictured.</span>
     )}
   </div>
 </footer>
 <style>
   footer {
+    padding-block: 3.5rem 2rem;
+  }
+  .mast,
+  .fine,
+  .hours {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .mast {
+    color: var(--sage);
+  }
+  .word {
+    display: block;
+    text-transform: uppercase;
+    font: 400 23.3vw/1.1 var(--display);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    margin: 0.04em 0 0.09em;
+    mask: url(/ink.png) 0 0/300px;
+  }
+  .info {
     display: grid;
-    grid-template-columns: 1fr 1.2fr 1fr;
-    gap: 3rem;
-    background: var(--ink);
-    color: var(--paper);
-    padding-block: 4rem 2rem;
-    --brand-size: clamp(2rem, 4vw, 5rem);
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6vw;
+    border-block: 1px solid #ede8dc75;
+    padding-block: 2.2rem;
+    font-size: clamp(1rem, 1.15vw, 1.4rem);
+    line-height: 1.5;
+  }
+  .info > div {
+    max-width: 17em;
+  }
+  .info > div:first-child {
+    max-width: 15em;
+  }
+  h2.label {
+    font-family: var(--mono);
+    color: var(--sage);
+    margin-bottom: 0.8rem;
+  }
+  .hours {
+    font-variant-numeric: tabular-nums;
+  }
+  .info a {
+    display: block;
+    padding: 0.2em 0;
+  }
+  .info .note {
+    text-decoration: underline;
+    margin-top: 0.45rem;
   }
   nav {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 0.8rem;
+    gap: 1vw;
     font-weight: 700;
-    align-content: start;
   }
-  .contact {
-    display: grid;
-    max-width: 16rem;
-    gap: 0.75rem;
-    justify-self: end;
-    align-content: start;
-    line-height: 1.5;
-  }
-  a:hover {
+  .info a:hover {
     text-decoration: underline;
+    color: var(--sage);
   }
   .fine {
-    display: flex;
-    justify-content: space-between;
-    gap: 0.7rem;
+    max-width: none;
     flex-wrap: wrap;
-    grid-column: 1/-1;
-    border-top: 1px solid #ffffff60;
-    padding-top: 1.3rem;
-    font-size: 0.845rem;
-    line-height: 1.5;
+    padding-top: 1.6rem;
   }
   @media (--mobile) {
-    footer {
-      grid-template-columns: 1fr;
+    .info {
+      grid-template-columns: 1fr 1fr;
       gap: 2rem;
-      padding-top: 2.5rem;
     }
-    .contact {
-      justify-self: start;
+    .word {
+      font-size: 22.85vw;
+    }
+    .mast :global(svg) {
+      width: 25vw;
+    }
+    .mast .meta {
+      font-size: 0.76rem;
+    }
+    nav {
+      grid-column: 1/-1;
+    }
+    .info a {
+      padding-block: 0.55rem;
+    }
+  }
+  @media (max-width: 36rem) {
+    .info {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    .mast {
+      gap: 0.6rem;
+    }
+    .mast .meta {
+      font-size: 0.75rem;
+      letter-spacing: 0;
+    }
+    .mast {
+      align-items: center;
+    }
+    .mast .meta {
+      text-align: right;
+    }
+    .fine {
+      gap: 0.55rem;
+    }
+    .info > div {
+      max-width: 100%;
     }
   }
 </style>

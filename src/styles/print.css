@@ -1,0 +1,120 @@
+[hidden] {
+  display: none !important;
+}
+:root {
+  --line: 1px solid #17171466;
+}
+.btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: none !important;
+}
+.btn:focus-visible {
+  outline-offset: 2px;
+}
+.dark .btn.outline {
+  color: var(--paper);
+}
+.dark .btn.outline:hover,
+.dark .btn.red:hover:not(:disabled) {
+  background: var(--paper);
+  color: var(--ink);
+}
+.textlink {
+  position: relative;
+}
+.textlink:after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  background: currentColor;
+  height: 2px;
+  width: 0;
+  transition: width 0.18s;
+}
+.textlink:hover:after {
+  width: 100%;
+}
+.dark .textlink,
+.dark .textlink:hover {
+  border-color: var(--sage);
+  color: var(--paper);
+}
+.meta {
+  font: 700 clamp(0.79rem, 1.02vw, 1.15rem)/1.4 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.folio {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: clamp(1rem, 1.7vw, 2.5rem);
+  font: 700 0.87rem/1.25 var(--mono);
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+}
+.folio:before {
+  content: '';
+  display: block;
+  width: 3em;
+  height: 1em;
+  background: url('/weave.svg') center/1em 1em repeat-x;
+}
+.dark .folio:before {
+  background: var(--sage);
+  mask: url(/weave.svg) center/1em 1em repeat-x;
+}
+.stroke {
+  -webkit-text-stroke: 0.014em var(--ink);
+  color: transparent;
+}
+@supports not (-webkit-text-stroke: 1px black) {
+  .stroke {
+    color: inherit;
+  }
+}
+.dark .stroke {
+  -webkit-text-stroke-color: var(--paper);
+}
+.tape {
+  position: absolute;
+  width: 36%;
+  height: 9%;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -36%) rotate(-5deg);
+  background: #cebb94cc;
+  clip-path: polygon(
+    1% 0,
+    100% 0,
+    98% 13%,
+    100% 30%,
+    98% 60%,
+    100% 75%,
+    99% 100%,
+    0 100%,
+    1% 76%,
+    0 42%,
+    2% 25%,
+    0 16%
+  );
+  pointer-events: none;
+}
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: clamp(1.75rem, 3vw, 4rem);
+}
+.section-heading .textlink {
+  margin: 0;
+}
+@media (forced-colors: active) {
+  .stroke {
+    color: CanvasText;
+    -webkit-text-stroke: 0;
+  }
+}
