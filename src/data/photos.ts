@@ -1,4 +1,4 @@
-export const demonstration = true;
+export const demonstration = false;
 export const imagePath = (id: string) => '/photos/' + id + '.webp';
 export const categories = [
   'Low fades',
