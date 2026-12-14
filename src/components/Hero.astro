@@ -1,17 +1,11 @@
 ---
-import { shop, directions, weekly } from "../data/shop";
+import { shop, directions } from "../data/shop";
 import { demonstration, scenes } from "../data/photos";
 import Actions from "./Actions.astro";
 import Seal from "./Seal.astro";
 import Stars from "./Stars.astro";
 import Icon from "./Icon.astro";
-const words = [
-  "Walk-ins welcome",
-  "Kurdish owned",
-  "Preston based",
-  "Open " + weekly.filter(Boolean).length + " days",
-  "Good hair. No shortcuts.",
-];
+import Ribbon from "./Ribbon.astro";
 ---
 
 <section class="hero dark pad">
@@ -54,13 +48,7 @@ const words = [
   </div>
   {demonstration && <small>Demo imagery</small>}
 </section>
-<div class="ribbon">
-  <div>
-    {words.map((word) => (
-      <span>{word}</span>
-    ))}
-  </div>
-</div>
+<Ribbon />
 <style>
   .hero {
     isolation: isolate;
@@ -158,51 +146,6 @@ const words = [
     background: #10100fad;
     padding: 0.25rem 0.45rem;
     letter-spacing: 0.045em;
-  }
-  .ribbon {
-    color: var(--ink);
-    background: var(--sage);
-    border-bottom: var(--rule);
-    padding: 5px 0;
-  }
-  .ribbon > div {
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-    gap: 1.75vw;
-    padding: 1.18vw 1.8vw;
-    border-block: 1px dashed #17171480;
-  }
-  .ribbon span {
-    font: 400 1.88vw/1.1 var(--display);
-    display: contents;
-    text-transform: uppercase;
-    white-space: nowrap;
-    letter-spacing: 0.005em;
-  }
-  .ribbon span:before,
-  .ribbon > div:after {
-    content: "";
-    width: 2vw;
-    height: 2vw;
-    background: currentColor;
-    mask: url(/weave.svg) center/contain no-repeat;
-  }
-  .ribbon span:nth-child(even):before,
-  .ribbon > div:after {
-    mask: none;
-    clip-path: polygon(
-      50% 0,
-      62% 34%,
-      100% 37%,
-      71% 60%,
-      81% 98%,
-      50% 77%,
-      19% 98%,
-      30% 60%,
-      0 37%,
-      37% 34%
-    );
   }
   @media (min-width: 46.01rem) and (max-width: 65rem) {
     .hero {
@@ -302,22 +245,6 @@ const words = [
     }
     .copy :global(.actions) {
       display: none;
-    }
-    .ribbon > div {
-      padding: 1rem 3vw;
-      gap: 1.1vw;
-    }
-    .ribbon span {
-      font-size: 3.53vw;
-    }
-    .ribbon span:nth-child(n + 4) {
-      display: none;
-    }
-    .ribbon span:before,
-    .ribbon > div:after {
-      flex-shrink: 0;
-      width: 3.5vw;
-      height: 3.5vw;
     }
   }
   @media (--compact) {
